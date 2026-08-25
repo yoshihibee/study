@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>予定帳</title>
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%20%22%E4%BA%88%E5%AE%9A%E5%B8%B3%22%2C%20%22short_name%22%3A%20%22%E4%BA%88%E5%AE%9A%E5%B8%B3%22%2C%20%22start_url%22%3A%20%22./study-planner.html%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%23FAF8F2%22%2C%20%22theme_color%22%3A%20%22%23232A34%22%2C%20%22orientation%22%3A%20%22portrait-primary%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAMSUlEQVR4nO3dfVRUZR4H8O8MKqSipOtKaKsn2mO1ZqlkmrmZlWXkssGmJ%2BqQbWZa9qKWaZqZZpmvrZtFaLq%2Bi4IKiGaonc3MMnIrswKFwlReRCRBYZiZO/tHJwOcgZm57/f5fs7xH8/c5/l5/H3vc9/mjg0GE90jxqN3DSI6lt5Rs7lsPXfZNJusGS30nJzNLqbG/%2B8Febm6BULzALDpqbH6PaF1GDQLABuf/PFbn2gVBNUDwManYGgVBNUCwMYnJagdBMUDwMYnNagVBLuSg7H5SW1K95giKwAbn7Sk5GogewVg85NelOg9WQFg85Pe5PZg0AFg85NRyOnFoALA5iejCbYnAw4Am5%2BMKpjeDCgAbH4yukB71O8AsPnJLALpVb8CwOYns/G3Z5sNAJufzMqf3lX0UQgis2kyANz7k9k118M%2BA8DmJ6toqpd5CERC8xoA7v3Janz1NFcAEtolAeDen6zKW29zBSChNQgA9/5kdY17nCsACe1iALj3J1HU73WuACQ0BoCEZgd4%2BEPi%2Ba3nuQKQ0BgAEhoDQEJjAEhodp4Ak6iie8R4uAKQ0BgAEhoDQEJjAEhoDAAJjQEgoTEAJDQGgITGAJDQGAASmmq/FE/a696tK27odR3atm2NDakZkCQ%2B5dIcSwdgZcoC3BRzg95laMNmQ4j99wX9tkH98fyUOTh3rkrHoozP0gGwh9gREhKidxm6GDSwH9I2JOPpCS8jL79Q73IMi%2BcAFnZl1yuwcc1S3HfvHXqXYlgMgMWFhYVi/hvTMPWFp4RdDZvCAAgi6eEErExZgI4dIvQuxVAYAIHcFHMD0ja%2Bh17XX6t3KYbBAAgmsnMn3H3XbXqXYRiWvgpEl3o3ZS2WLF2hdxmGwQAIZP6iZKxYtUnvMgyFARCAJHkwa85bSE3L0rsUw2EALM7tdmPK9LnYvmOP3qUYkqUD8MhjE/UuIWij//kgJjw9Gna7Legxzp%2B/gAkvzMK%2B/QcVrMxaLB0AMwoLC8Xrs1/EsKGDZY1TWlaOseNfwg95x5QpzKIYAAPpEhWJt9%2BajWt6RMsaJy%2B/EGPHT0VJ6WmFKrMu3gfwU4jdjs5//INq4/fv1xtpG5JlN//%2BA7l4eNQzbH4/MQB%2BGpX0APbuSsXKlAW4P%2B4etGnTWrGxkx5KwPLkeYiIaCdrnPStO/DEU1NRff6CQpVZn43vBm1e925dsW3zcoSGtrr4d7UOB/bs3Y/M7Bzs/zQXbrc74HE7dojArFeex5DBt8iqz%2B12Y97CZKxelx70GMfSO8qqIRBXJ5zRbK7m8BygGXa7DXNmTW7Q/AAQFhqK2GFDEDtsCM5UVCJ75x5kZe/Gt0fy/Br3rjsG4dUZE3F5RHtZ9VWcrcSE52fhYO5XssYRFQPQjIcT49Hnxp5NfqZjhwgkPZSApIcS8ONPPyNzew6ysnfj5KmSSz4b3rYNpk15GnHDh8qu7ch3%2BRg/YQZKSspkjyUqHgI14U9XRiEj7X2EhYUGvK3H48GXhw4jMzsHH3z4X1RVVWNA/754fdZkRHbuJLu2bZm7MPO1xXA46mSPBYh7CMQA%2BGCz2bBq%2BSJFvlNcV%2BfE4W9/QJ/ePWGzBX9jCwCcThfeXPgO1m3YJruu%2BkQNAA%2BBfHhwZJxiX6hv1aol%2Bva5XvY4RcdPYNKLr%2BHId/kKVEUAA%2BBVl6hITHr2cb3LaGBb5i7MfmMJLlyo0bsUS2EAvJgx7Tm0bn2Z3mUAAKrPX8Crry3mw2wq4Y0wL6ZOn4u5C97B0WM/6lrHN4e/R/yIx9n8KmIAvKg4W4lVa9Lwt4THMCJxHDZuzkJV9XnN68g/WoiwsDDN5xUJrwL5KSwsFMPuvh0PxMei941/0XTuL3K/xvrUbcjZ80lQd5z9IepVIAYgCFdHd8cDCbGIu28o2rcP12zestNnsCltOzalbcfpcmWbiAGggIWGtsI9QwcjcWScpq8acblcyNn7CeYtTFbsLjADQLJcd%2B2fkTgyDrHD7gjqznGgjv98CsPjH0VdnVP1uayMAVBYeHhb3B93Nx4cEYfu3bqqNs8TT03Bx5/wq45yMQAqsdls6H9zHySOjMPtg29p8OpyuXL27MMzE1%2BRNUZ42zaodTjgdLoUqsqcTBmAK7tegb59euldht%2BuiOyEhPvvRZeoSEXGW7J0JYqDPPYPsdsxoH9f3DnkVlRVVWN9agZSN2eh4mylIrWZjSkDMDz2Tsx7/SW9y7AMh6MOWdk5WLU2HccKftK7HE3xRhghNLQV/hEfi6wtK7A8eR4GDewn%2B6lVs%2BCzQNTAwAExGDggBgWFRVi9Lh2ZWTmodTj0Lks1XAHIq%2BiruuHVlycq8s01I2MAyKeSkjJsydipdxmqYgDIp%2BRl6yx/mZQBIK9OFZdafu8PMADkQ/KytZbf%2BwMMAHlx4mQxtmbs0rsMTTAAdInklLVwuay/9wcYAGqkoLAI27I%2B1LsMzZjyUQgju%2ByyMBz6bEdA2zw7aSY%2B3P2xYjVc0yMa6RtTgvpxjTFPThHqBzW4AljQi5PGBdX8%2B/YfFKr5AQbAcoYMvgX9b%2B4T8HZutxtvLnhXhYqMjQGwkBYtWuCFiWOD2nbjpiwUFBYpXJHxMQAWkjgyuG%2BhnTtXhbeT/6N8QSbAAFhE%2B/bhePKJpKC2XZq8GpWV5xSuyBwYAIsYP25UUK9oycsvxPrUDBUqMgcGwAJ69bwGiSP/HvB2bknCyzPnC3PTyxsGwORatmyBObMmB3XZc826dBz28yedrIoBMLlxY5JwdXT3gLc7cbIY/3p7hfIFmQwDYGJ9e1%2BPMaMTg9r2ldmLUFtr3a86%2BosBMKl27cIx/41pQb1vaGvGB/j0wJcqVGU%2BDIBJde0SCacz8NcilpdX4M2F4t3x9YUBMKnvvj%2BK%2B%2BIfxeIly1FTU%2BvXNh6PBy/NmIdffqlSuTrzYABMzOl0IeX99bg37hHs3PVRs59fs36LcA%2B7NYcBsICS0tOYOHk2kh6bgPyjhV4/k5dfiIVvpWhcmfExABbyRe7XiB8xBnPm/htVVdUX/776/AU8O2kmX6XuBQNgMW5JwtoNW3HP8CSkb90BSfJg6vS5KDp%2BQu/SDImvRrSoirOVmD5zAZa%2BtxrFxcr8iowVcQWwODZ/0xgAEhoDQEJjAEhoDAAJjQEgoTEAJDQGgITGAJDQGAASGgNAQmMASGgMgMLahbcNeBuPh2%2Bo1wufBq2nS1QkWrVqCafTBafTCZfLBafLDcnthluSIEkS3G4JkuSGx9OwcUPsdkRFdcb4caMCntdRV6fgv4ICwQDU89db%2B2HGtOc0n7e2hq8n0QsPgerZvGUHTp4q0XzestPlms9Jv2IA6nG5XEhetk7zOUtKTms6J/2OAWgkKztH01eFH/j8EGodPATSCwPQiMNRh81bsjWbL2fPPs3moksxAF5s3JSpyaVJh6MOez/ar/o85BsD4MWp4lL87%2Bsjqs%2BzaMkynKmoVH0e8o0B8CF7515Vx095fz1Wr01XdQ5qHgPgg5I/XF1fQWERRo%2BdjMVLlqsyPgWGN8J8KC%2BvQEFhEaKv6iZ7rJ%2BKTuDA54ewe%2B8%2BHPjsEB99MBAGoAlffPmNXwFwSxJqa2pRfqYCxcVlOFVchuKSUhw/fgoHc79CSSmv8xuVLbpHDHdHPnS4PAKdOnWAJHng8fz6R5IkSJIHDocDNbW1qKmp5Ts3TYwrQBMqzlai4myl3mWQingSTEJjAEhoDAAJjQEgoTEAJDQGgITGAJDQGAASGgNAQmMASGgMAAmNASChMQAkNAaAhMYAkNAYABIaA0BCYwBIaPaCvFyb3kUQ6aEgL9fGFYCExgCQ0BgAEhoDQEKzA7%2BeDOhdCJGWfut5rgAkNAaAhHYxADwMIlHU73WuACS0BgHgKkBW17jHuQKQ0C4JAFcBsipvvc0VgITmNQBcBchqfPU0VwASms8AcBUgq2iql5tcARgCMrvmepiHQCS0ZgPAVYDMyp/e9WsFYAjIbPztWb8PgRgCMotAejWgcwCGgIwu0B4N%2BCSYISCjCqY3g7oKxBCQ0QTbk0FfBmUIyCjk9KKs%2BwAMAelNbg/KvhHGEJBelOg9RZs3ukeMR8nxiLxRcqer6KMQXA1IbUr3mGoNy9WAlKTWzlX1PTaDQHKofVSh2SELg0CB0OpwWvNjdgaBmqL1eaSuJ60MAwH6Xjwx3FUbhsLajHal8P/rawLeaV6fhAAAAABJRU5ErkJggg%3D%3D%22%2C%20%22sizes%22%3A%20%22192x192%22%2C%20%22type%22%3A%20%22image/png%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%2C%20%7B%22src%22%3A%20%22data%3Aimage/png%3Bbase64%2CiVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAYAAAD0eNT6AAAkn0lEQVR4nO3dZ2BUZdrG8SsJ0nFBXMSGCiJWZBUV1t5FujRZV1bXXRWVpQVwYWkriiI2FBAEWRUIICAJRASCgEhRKQo2lBp6CURSyCSZmfeDwBslhGQyM8855/n/PoggzFw5kbmvuc%2BZmRjBkerUaxg0nQFAeG2cUd10BEeLuXJejOkMNiljOoCtGPAAAJMoAFHAsAeAUyv4WLlpwyq2ARFGAYgABj4AlM7vH0cpBOFHAQgDBj4ARBaFIPwoACFi6AOAOZwuKD0KQAkw9AHAeSgDoaEAnAJDHwDcgzJQfBSAk2DwA4C7HXscpwgUjgJQAEMfALyHrUDhKABi8AOALdgK/D%2BrCwCDHwDsRBGwtAAw%2BAEAkt1FwKoCwOAHABTGxiJgRQFg8AMAisOmIhBrOkCkMfwBACVlw%2Bzw7AbAhm8eACByvL4N8FwBYPADAMLJq0XAU6cAGP4AgEjx2ozxxAbAa98UAIAzeWkb4PoNAMMfABBtXpg9ri4AXvgGAADcye0zyJWnANx%2B0AEA3uDmUwKu2wAw/AEATuPG2eSqAuDGAwwAsIPbZpQrTgG47aACAOzkplMCjt8AMPwBAG7jhtnl6ALghgMIAEBhnD7DHFsAnH7gAAA4FSfPMkcWACcfMAAASsKpM81xBcCpBwoAgFA5cbY5qgA48QABABAOTptxjikATjswAACEm5NmnSMKgJMOCAAAkeSUmWe8ADjlQAAAEC1OmH1GC4ATDgAAACaYnoHGCoDpLxwAANNMzkIjBYDhDwDAr0zNxKgXAIY/AAC/ZWI2RrUAMPwBAChctGdk1AoAwx8AgKJFc1ZGpQAw/AEAKJ5ozUzj7wMAAACiL%2BIFgGf/AACUTDRmZ0QLAMMfAIDQRHqGRqwAMPwBACidSM5SrgEAAMBCESkAPPsHACA8IjVTw14AGP4AAIRXJGZrWAsAwx8AgMgI94zlGgAAACwUtgLAs38AACIrnLM2LAWA4Q8AQHSEa%2BZyCgAAAAuVugDw7B8AgOgKx%2BxlAwAAgIVKVQB49g8AgBmlncEhFwCGPwAAZpVmFnMKAAAAC4VUAHj2DwCAM4Q6k9kAAABgoRIXAJ79AwDgLKHMZjYAAABYqEQFgGf/AAA4U0lnNBsAAAAsVOwCwLN/AACcrSSzmg0AAAAWKlYB4Nk/AADuUNyZzQYAAAALUQAAALDQKQsA638AANylOLObDQAAABYqsgDw7B8AAHc61QxnAwAAgIUoAAAAWOikBYD1PwAA7lbULGcDAACAhSgAAABYqNACwPofAABvONlMZwMAAICFKAAAAFjohALA%2Bh8AAG8pbLazAQAAwEIUAAAALEQBAADAQr8pAJz/BwDAm34/49kAAABgIQoAAAAWogAAAGCh4wWA8/8AAHhbwVnPBgAAAAtRAAAAsBAFAAAAC1EAAACwUKzEBYAAANji2MxnAwAAgIUoAAAAWIgCAACAhSgAAABYiAIAAICFKAAAAFiIAgAAgIVieQ8AAADsUqdewyAbAAAALEQBAADAQhQAAAAsRAEAAMBCFAAAACxEAQAAwEIUAAAALEQBAADAQhQAAAAsRAEAAMBCFAAAACxEAQAAwEIUAAAALEQBAADAQhQAAAAsRAEAAMBCFAAAACxEAQAAwEIUAAAALEQBAADAQhQAAAAsRAEAAMBCFAAAACxEAQAAwEIUAACeFRMTo/Lly5mOAThSGdMBACBcKlasoPpXXqoGV1%2BhP119ha6uf7ly83LVredgrfn6W9PxAEehACAsWjS9WxdeeL7pGLBUtWp/UIP6l6lu3dqKiz1xsfne%2BFf1wrCRSpiaaCAd4EwUAIRFk/tu0223NDYdAyhUmTJlNKBvV9W/8lINGvKafL5c05EA47gGAIA1WrW4V5Pfe1PnnH2W6SiAcRQAAFa5/LK6mjFljBo3utZ0FMAoCgAA61SterreGf2SHnv0QdNRAGMoAACsFBcbq/huj%2Bv14QNVsWIF03GAqKMAALDavXffqqkTR%2BrCC84zHQWIKgoAAOtdXOdCTZs8Wnfc9mfTUYCooQAAgKQqlSvprdefU5enHlFsbIzpOEDEUQAA4KiYmBg99UQnjR7xgqpUqWw6DhBRFAAA%2BJ1bbr5B0xPe1iV1a5uOAkQMBQAAClHr/HM0deJI3X/fHaajABFBAQCAkyhfvpxeeek/6hPfudDPGADcjP%2BjAeAUHnm4nd59Z7jOqFbVdBQgbCgAAFAM1zdsoBlT3tZVV9QzHQUICwoAABRTzZo1NPF/I9Sm9f2mowClRgEAgBIoW/Y0DRkUr0H9u%2Bu00/hEdbgXBQAAQlC5UiUFAkHTMYCQUQAAoIRmzvpEvfs%2BL7/fbzoKEDL2VwBQAglTE/Xc0BEKBnn2D3ejAABAMU14f5qGvfK26RhAWFAAAKAYRo%2BdqBEj3zUdAwgbCgAAnMJrI8Zp7PjJpmMAYUUBAICTCAaDGjpspD6YPNN0FCDsKAAAUAi/36%2B%2BA4Ypac4C01GAiKAAAMDv5Ph86tZzsJYsXWk6ChAxFAAAKCAjI1Odu/TT6rXrTUcBIooCAABHHThwUP/o3FsbftpsOgoQcRQAAJCUun2X/vFkL23fsdt0FCAqeCtgANbb8NNmPfTIvxj%2BsAobAIRF5y79TEeAIbGxMYrv/oQe7dTedJSQrPxyrf7VfYAyMrNMRwGiigIAIGRVKlfS8Jf665abrjcdJSSzk1PUb%2BAw5eXlm44CRB0FAEBILqh1nkaNGKLaF9UyHSUkY8dP1utvjudDfWAtCgCAEmvc6Fq9/vIAnX56FdNRSswfCOi559/Q1OmzTUcBjKIAACiRv3ZsrWd7P624WPddQ5yT41P3Xv/V4s9WmI4CGEcBAFAsZcqU0YC%2BXdWuTVPTUUKSdjBdnZ/5t9Z/t8F0FMARKAAATqn6GVX1%2BvBBanhtfdNRQrJl63Y98fSzvMwPKMB9OzwAUXVNgys1Y%2BpY1w7/lV%2BsUYe/Ps3wB36HDQCAk%2Br01zbq1f0JlSnjzoeKadPn6L8vvCG/3286CuA47vxbDURBmTJllJ9v5%2BvDK1WqqOcH99K9d99qOkpIAoGgXnpllN6fOMN0FMCxKABAISpUKK9Z097Rnn37lTQnRfNTPlNGRqbpWFFR9%2BKLNOLVwbrwgvNMRwlJVla2evYZwkf5AqdAAQAK0bPr46pV61zVqnWurm/YQAP6dtXiz1YoKTlFny1d6dl3jmvR7G4N7t9D5cuXMx0lJLt379OTXfrqp5/5ND/gVCgAwO9c1/Bq/eXBlr/5tbJlT9M9d92ie%2B66RYcPZ%2BiT%2BUuUlLxAa9Z%2B64l3kitb9jT9u/czerBdc9NRQvbNuu/1dLf%2BSks7ZDoK4Aoxdeo1dP%2BjFxAmFSqUV%2BL08Tr/vLOL9ft3796n2R%2BnaHZyijZu2hrZcBFS%2B6JaGv5iP112aV3TUUL2UeInGvz86/L5ck1HKdLGGdVNR3C0i9ukmY5gFQoAUED/f/9Lf3mwVUh/9scNG5U0J0XJcxdq3353PJB1aNtcz/Z6yrUr/7y8fA0d9pYSpiWZjlIsFICiUQCiiwIAHHXDdQ004Z1XFBMTU6rbCQSC%2BvKrtUpKTtGClM%2BUmZUdpoThU63qHzRkcC/dcdufTUcJ2b79aerac6C%2B/uZ701GKjQJQNApAdFEAAEkVK1ZQ4vRxOu/c4q3%2Bi8vny9WnS5Zr9pwFWrrsK0e8rPCmP1%2Bnoc/10ZlnnmE6SshWr1mvrvGDXHe%2BnwJQNApAdHERICApvvsTYR/%2BklSuXFk1uec2NbnnNqWnH9bc%2BYs1O3mB1n79Xdjv61TKlj1NPbs%2BrocfeqDUWw6TPpg8Uy8NH82b%2BwClxAYA1mt0/Z/07tjhUR2KO3bu1uzkhZrzcYo2b0mN%2BP3VvfgiDX%2Bxny6pWzvi9xUpOT6fBgx%2BRbOTU0xHCRkbgKKxAYguCgCsVrFiBSXNGK9zz6lpLMN33/%2BkpOQF%2BviTRTpw4GBYbzsuNlaPdGqnLk89qnLlyob1tqNpx87d6tJ9oH7csNF0lFKhABSNAhBdnAKA1Xr1eNLo8JekKy6/RFdcfol69%2ByslV%2BsUdKcBUr59HNlZx8p1e1eWu9iDRkUrysuvyRMSc1YuuxLxT/7vA4fzjAdBfAUCgCs1eiGa9ShbTPTMY6Li43VjY0b6sbGDZWT49PCRcuUlLxAy5avKtH57nLlyuqpJzrpsUc6KC4uLoKJIysYDGrMuEl6c9QEBQIsKoFw4xQArFSxYgXNnvmuzjn7LNNRTungoXTN/WSxkpIXaN36H4r8vQ2vra/nBsa79n38j8nMytaz/YZq4aJlpqOEFacAisYpgOhiAwAr9e75pCuGvySdUa2qHurYSg91bKXU1J1H33lwobal7jj%2BeypXqqie3Z9Qh7bNXH2FvyRt2rxNXboP0Jat201HATyNDQCs07jRtXp3zMumY5TauvU/aHZyitIOpqtPfGedVeNM05FKbd6CJeo7YFipr39wKjYARWMDEF1sAGCVSpUqasigeNMxwqL%2BVZep/lWXmY4RFv5AQK%2BNGKfxE6aYjgJYgwIAq/Tu4Z7Vvy327Nmn%2BH8/r9Vr1puOAliFAgBrNG50rdo76Kp/SJ8uXq6%2BA17SL7/wEj8g2igAsEKlShX1/KBepmPgqNzcPL386tuamPCR6SiAtSgAsEKfnp119tk1TMeApK3bdqh7r/%2B6/l39ALejAMDz/tz4WrVr09R0DEhKnD1f/33hDc9e5Q%2B4CQUAnlaZ1b8jZGcf0X9feEOJs%2BebjgLgKAoAPK1PfGfVrMnq36Svv/leffq9oNTtu0xHAVAABQCedWPjhmr7AKt/U/Lz8zVqzPsaO26y/IGA6TgAfifWdAAgUrKPHFHy3E/l8%2BWajmKdzVtS9eDDz2j02IkMf8Ch2ADAs9Z%2B/Z3Wfv2dqlSupCb33a7WLe5Tg6svNx3L04LBoCZPSdTw18Yox%2BczHQdAEfgsAFjlogvPV6sW96pl83s88d75TrJvf5r6DRimz5d/ZTqKY/FZAEXjswCiiwIAK8XGxujGxtfpgVZNdOftN%2Bq001iGlcaOnbvVsVMXHThw0HQUR6MAFI0CEF0UAFivatXT1azJnWrTuokurXex6TiulXYwXdNnJmva9DnatXuv6TiORAEoGgUguigAQAGXXVpXbVs3UfOmd6lKlcqm47hSIBDU4s9WKGFqopatWKVgkIeYYygARaMARBcFAChE%2BXLldM9dt6jtA/fruoZXm47jWqnbd2nqh0mamfiJ0tMPm45jHAWgaBSA6KIAAKdwQa3z1LZ1E7VueZ%2BqV69mOo4r%2BXy5mjtvkRKmJmrdtz%2BajmMMBaBoFIDoogAAxRQXF6fbbm2sdg/cr5tuvF5xsbyNRii%2B/%2BFnTZ6aqOS5C5WTY9dLBSkARaMARBcFAAjBWTXO1AOt7lOb1vfr3HNqmo7jShkZmfoocZ6mfJikLVu3m44TFRSAolEAoosCAJRCTEyMGt1wjdo9cL/uuuNmXk4YgmAwqC%2B%2BXKvJUxP16eLl8vv9piNFDAWgaBSA6KIAAGFSterpat3iPrVv20wXXnCe6TiutHffAU2bPkfTZyZr337vDQMKQNEoANFFAQAi4IbrGqhD%2Bxa66/ab2AqEwO/3K%2BXTz5UwNVFffPW16TiAJ1EAgAiqfkZVtW7VRO0eaKpa559jOo7r/PDjz2rXsTMfKAREAAUAiIKYmBg1bnSNOrRtrjtu%2B7PKlGErcCqBQFAdH37a6pcNApHEoxAQBcFgUMtXrNbyFat15plnqE2rJmrXpimvICjCtBlzGP5ABLEBAAw59oFEHdo20223NlZcXJzpSI6RdjBd97f8mw4fzjAdBfAsCgDgADX%2BWF3t2jRT%2B7bNVOOPXCnep99QJc1ZYDoG4GkUAMBB4uLidOftN6pjh5ZqdP2fTMcx4stVX%2Btvj/UwHQPwPAoA4FC1L6qlB9u3UKsW96pK5Uqm40RFfn6%2BWrX7pzZt3mY6CuB5FADA4SpUKK/mTe9Sx/YtdWm9OqbjRNTY8ZP12ohxpmMAVqAAAC7ypwZXqGP7lrrvnts89wZDO3ftUbPWj7ruA4KuuqKemje7W7t27dWMjz5WRmaW6UhAsVAAABc6o1pVtWndRA%2B2b6Fzzj7LdJyw6NylnxZ/tsJ0jGI55%2Byz1LzpXWrR7G7VvqjW8V/Pzj6iGbPmamLCR0pN3WkwIXBqFACPu%2BWm63XLTY1Mx0CExMbF6uYbr9N5555tOkqpZGZlKzFpvukYxVK37oW67tqrFRMTc9LfEwgEtWjJcr0/cYa%2BXPV19MIBJUAB8Linn/ybnun8N9MxAGv9uGGj3ps4Q8lzFyovL990HOC4WNMBAMDLLq13sYY%2B10eL5k3VU0900hnVqpqOBEiiAABAVFSvXk1dnnpEi%2BZP1ZDBvXRJ3dqmI8FyFAAAiKKyZU9Tm1ZNlDh9nCaMHa5bb25U5PUEQKR463VEAOAijW64Ro1uuEZbt%2B3Q%2B5NmaFbSPB05kmM6FizBBgAADLvwgvM0oG9XLVkwTfHdHlfNmjVMR4IFKAAA4BBVqlTWY48%2BqJSPJ%2BnVYf11df3LTUeCh1EAAMBh4uLi1OTe2zXlg7c0deJINbn3dj4uGmFHAQAAB6t/1WV6dVh/pXw8SZ0eamM6DjyEAgAALlCzZg3VOv9c0zHgIRQAAHCBvLx8jZuQYDoGPIQCAAAuMDNxrvbs3W86BjyEAgAADuf3%2B/XOeJ79I7woAADgcLNmz9fOXXtMx4DHUAAAwMH8gYDGjp9sOgY8iAIAAA6W/PFCpabuNB0DHkQBAACHCgSCGjNukukY8CgKAAA41CfzF2nzllTTMeBRFAAAcKBAIKhRYz4wHQMeRgEAAAeanbxAmzZvMx0DHkYBAACHyc/P11uj3zMdAx5HAQAAh/lwRrJ27NxtOgY8jgIAAA6S4/Pp7Xcmmo4BC1AAAMBBJiXM0r79aaZjwAIUAABwiMysbD7xD1FDAQAAh5jw3jSlpx82HQOWoAAAgAOkpx/WexOnm44Bi1AAAMABxo6frKysbNMxYBEKAAAYlpq6UxMTZpqOActQAADAsGGvvq28vHzTMWCZmDr1GgZNhwBst3ThdJ155hlGM/To/ZzmzltkNEOk/PHM6po35wNVqFDedJQTrPxyrR79Z0/TMWAhNgAAPO%2BZzn9z5PD3BwJ68eWRpmPAUhQAAJ5W%2B6JaavPA/aZjFOrDGcna8NNm0zFgKQoAAE/r0fWfiot13kNdRmaW3hw5wXQMWMx5fysAIEyuaXCl7rz9RtMxCjXq7fd18FC66RiwGAUAgGf16vGk6QiF2pa6QxMTPjIdA5ajAADwpLvvvFkNrr7cdIxCvTR8tPLzedkfzKIAAPCcuLg4df/XP0zHKNSKlau1aMkK0zEACgAA72nfpqkuuvB80zFO4A8ENPTlUaZjAJIoAAA8pkqVynq68yOmYxRq2oez9fPGLaZjAJIoAAA8puvTf1f1M6qajnGCjIxMvTnqf6ZjAMdRAAB4xqX16ujBDi1MxyjUW2%2B/p0Ppv5iOARxHAQDgCTExMerft6sj3/Rn67Ydmjwl0XQM4Dec9zcFAELQsvk9uqbBlaZjFOrFl0fxsj84DgUAgOtVqVxJ8d0eNx2jUMtWrNKSpStNxwBOQAEA4Hpdnn5U1atXMx3jBH6/X0OH8Wl/cCYKAABXq3dJbf3lwVamYxRqUsIsbdq8zXQMoFAUAACu5eQL//bs3a83Rr5rOgZwUs77WwMAxdShbTNd%2B6erTMco1JChI5SdfcR0DOCkKAAAXOnss2sovvsTpmMUKuXTz7Vw0TLTMYAiUQAAuNJzA%2BNVqVJF0zFOkJWVrSFDR5iOAZwSBQCA67Rp1UQ3Nm5oOkahXn9zvPbuO2A6BnBKFAAArlLjj9XVJ76z6RiFWv/dBk2eOst0DKBYKAAAXGVQ/x6qUqWy6Rgn8AcCGjD4FQUCQdNRgGKhAABwjeZN79LttzY2HaNQ730wXT9u2Gg6BlBsFAAArlC9ejX17f2M6RiFSt2%2BS2%2BN/p/pGECJUAAAuMILg3uratXTTcc4QTAYVL%2BBw3TkSI7pKECJUAAAON5DHVvplptvMB2jUBMTPtKq1etMxwBKjAIAwNHq1L5Avbo/aTpGoVJTd%2BrVN94xHQMICQUAgGOVK1dWr7zUX%2BXKlTUd5QSBQFB9Bw5TTo7PdBQgJBQAAI7Vt/czqndJbdMxCjVx8kytXrPedAwgZBQAAI7UtMkdat%2B2mekYhdqWukOvjRhnOgZQKhQAAI5z%2BulVNLBfN9MxChUIBNVvwMvK8bH6h7tRAAA4zuHDGXr4790ceXX9%2B5Oma/VaVv9wPwoAAEfa8NNmPfz3burR%2Bznt2bvfdBxJ0o8bNrH6h2dQAAA42tx5i9SkRSe9/c5E5ebmGcuR4/Mp/tkhRjMA4UQBAOB4OTk%2BvfHWu2rW%2BhEtXLTMSIYXh43Sps3bjNw3EAkUAACusX3Hbj3Trb/%2B2bmPtmzdHrX7XbhomaZOnx21%2BwOigQIAwHU%2BX/6VWrR5TMNeeVuZWdkRva99%2B9P0n0EvR/Q%2BABMoAABcKT8/XxPen6YmLTppVtI8BYPBsN9HIBBUn74vKD39cNhvGzCNAgDA1Q4cOKh/939JHTt10bffbQjrbY//3xSt/HJtWG8TcAoKAABP%2BGbd92r/0FP6z8CXlXYwvdS3t%2B7bHzVi5ITSBwMcigIAwDOCwaBmzJqrJs0f1vsTZ8jv94d0O4fSf1G3%2BEHKz88Pc0LAOSgAADwnIzNLQ18eqZZt/6GVX6wp0Z8NBIKKf3aIdu/eF6F0gDNQAAB41qbN2/To4/H6V4%2BB2rlrT7H%2BzBtvjdfyFasjnAwwjwIAwPMWLFyqpq0e0Zuj/lfkh/h8uni53nk3IYrJAHMoAACs4PPlatSY99W05SOat2DJCf89NXWnnu03NCIvJwSciAIAwCq7du9Vt/jBevSfPfXzxi2Sfn2r4S49BiojM8twOiB6ypgOAAAmrPxyrVq3f1x/6dBSB9IO6aefN5uOBEQVBQCAtfx%2Bvz6YPNN0DMAITgEAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAOEBMTYzoCAMtQAADD4mJjVbXq6aZjALAMBQAw7JxzzlJcXJzpGMrNyzMdAUAUUQAAw%2B65%2B1bTESRJub5c0xEARBEFADCo4bX11e2Zv5uOIUnK8flMRwAQRWVMBwDC4cor6ql507uUl5ev3Nw85eXlKjcvX3m5ecrLyzv6a/nKzctVXl7%2Br7%2BWly%2B/3y9/vl/5%2BfnK9/t//bk/oEAgIL8/oGDw1x/9gYACfr8CwaCCgYACgaACwYCCQSn46z8UDAYVPJonePTnBZWJi9Mf/nC6zjrrTF1St7ZuvfkG3XLTDY65ANDHBgCwCgUAnvDzxi26586bVbNmDdNRXCs3lwIA2IRTAPAEny9Xb4ycYDqGq%2BXkcAoAsAkFAJ6RNGe%2Bfvp5s%2BkYrrVvf5rpCACiiAIAzwgEgnpr9HumY7jS4cMZys4%2BYjoGgCiiAMBTUj79XD9v3GI6huvs2r3PdAQAUUYBgKcEg0GNHvOB6Rius2cvBQCwDQUAnjMvZYm2btthOoar7GYDAFiHAgDPCQSCmpgw03QMV1n37Y%2BmIwCIMgoAPGlW0nxlZWWbjuEaq9esMx0BQJRRAOBJWVnZmpn4iekYrrBvf5q279htOgaAKKMAwLMmJcw64e14caJVq78xHQGAARQAeNa21B1auuwr0zEcb/FnK01HAGAABQCeNomLAYt0KP0XzVuwxHQMAAZQAOBpS5d9pW2pvCTwZKbP/Fi5uXmmYwAwgAIATwsGg0qYlmQ6hiMFAkFN4dgA1qIAwPPmfrJIgQAXA/5ewtRE7dq913QMAIZQAOB5%2B/anadUarnQvKHX7Lg1/fYzpGAAMogDACslzPzUdwTECgaD69n9JOTk%2B01EAGEQBgBXmp3ym/Px80zEc4bU3x2n12vWmYwAwjAIAK6SnH9byFatNxzDuxeGjNO7dBNMxADgABQDWsPk0QDAY1OAhr%2Bm9D6abjgLAIcqYDgBEy8LFy5Tj86l8uXKmo0RV6vZdGvjcq1r5xRrTUQA4CBsAWCMrK1tLP//SdIyo8fv9Gj9hilq2eYzhD%2BAEbABglSVLv9Ddd95sOkZE%2Bf1%2BzU/5TGPGTdKGnzabjgPAoSgAsMqy5d79cKCDh9I19cM5mjItUfv2p5mOA8DhKACwyp69%2B7Vp8zbVqX2B6ShhcfhwhpYs/UILFy3ToiXLeV9/AMVGAYB1lq9c7doCEAwGtXlLqlZ%2BsVYpiz7XV6u%2Bkd/vNx0LgAtRAGCdb9Z9r4f/8oDpGMWyb3%2Bavvv%2BJ61b/4O%2BWf%2BD1q//QZlZ2aZjAfAACgCss279D6YjHJeRkan9Bw4qLe2Qdu7ao63bdmhb6g5t3bZT21J36MiRHNMRAXgUBQDW2b5jtw6l/6JqVf%2BgYPDXTwk8%2BoOCCh7/id8fUCAQkN/vP/pjQP5AQIGAX35/QLm%2BXOXm5Sk3N0%2B%2Bo//u8%2BUqLzdXWdlHlJmZpcys7OM/ZmVmKyMzU2lph3Qg7ZDSDh6Sz5dr6jAAsFxMnXoN%2BZxUAAAswxsBAQBgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWogAAAGAhCgAAABaiAAAAYCEKAAAAFqIAAABgIQoAAAAWit20YVWM6RAAACB6Nm1YFcMGAAAAC1EAAACwEAUAAAALUQAAALAQBQAAAAtRAAAAsBAFAAAAC8VKv74e0HQQAAAQecdmPhsAAAAsRAEAAMBCFAAAACxEAQAAwELHCwAXAgIA4G0FZz0bAAAALEQBAADAQhQAAAAs9JsCwHUAAAB40%2B9nPBsAAAAsRAEAAMBCFAAAACx0QgHgOgAAALylsNnOBgAAAAtRAAAAsFChBYDTAAAAeMPJZjobAAAALEQBAADAQictAJwGAADA3Yqa5WwAAACwEAUAAAALFVkAOA0AAIA7nWqGswEAAMBCpywAbAEAAHCX4sxuNgAAAFiIAgAAgIWKVQA4DQAAgDsUd2azAQAAwELFLgBsAQAAcLaSzGo2AAAAWKhEBYAtAAAAzlTSGc0GAAAAC5W4ALAFAADAWUKZzWwAAACwUEgFgC0AAADOEOpMZgMAAICFQi4AbAEAADCrNLO4VBsASgAAAGaUdgZzCgAAAAuVugCwBQAAILrCMXvZAAAAYKGwFAC2AAAAREe4Zm7YNgCUAAAAIiucs5ZTAAAAWCisBYAtAAAAkRHuGRv2DQAlAACA8IrEbI3IKQBKAAAA4RGpmco1AAAAWChiBYAtAAAApRPJWRrRDQAlAACA0ER6hkb8FAAlAACAkonG7OQaAAAALBSVAsAWAACA4onWzIzaBoASAABA0aI5K6N6CoASAABA4aI9I6N%2BDQAlAACA3zIxG41cBEgJAADgV6ZmorFXAVACAAC2MzkLjb4MkBIAALCV6Rlo/H0ATB8AAACizQmzz3gBkJxxIAAAiAanzDxHFADJOQcEAIBIcdKsc0wBkJx1YAAACCenzThHFQDJeQcIAIDScuJsc1wBkJx5oAAACIVTZ5ojC4Dk3AMGAEBxOXmWObYASM4%2BcAAAFMXpM8zRBUBy/gEEAOD33DC7HB%2BwoDr1GgZNZwAA4GTcMPiPcfwGoCA3HVgAgF3cNqNcVQAk9x1gAID3uXE2uS5wQZwSAACY5MbBf4zrNgAFufnAAwDcze0zyNUFQHL/NwAA4D5emD2u/wIK4pQAACCSvDD4j3H9BqAgL31jAADO4rUZ46kvpiC2AQCAcPDa4D/Gk19UQRQBAEAovDr4j/HUKYDCeP0bCAAIPxtmh%2Be/wILYBgAAimLD4D/Gmi%2B0IIoAAKAgmwb/MdZ9wQVRBADAbjYO/mOs/cILoggAgF1sHvzHWH8ACqIIAIC3Mfj/HwfiJCgDAOANDP3CcVBOgSIAAO7E4C8aB6cEKAMA4GwM/eLjQIWIMgAAzsDQDw0HLQwoAwAQXQz90uMARgCFAADCi4EffhzQKKAQAEDJMPAjjwNsCKUAAH7FsDeDg%2B5QFAQAXsGAd6b/AzqXmJF7iH6DAAAAAElFTkSuQmCC%22%2C%20%22sizes%22%3A%20%22512x512%22%2C%20%22type%22%3A%20%22image/png%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D">
+<meta name="theme-color" content="#232A34">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="予定帳">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAMSUlEQVR4nO3dfVRUZR4H8O8MKqSipOtKaKsn2mO1ZqlkmrmZlWXkssGmJ+qQbWZa9qKWaZqZZpmvrZtFaLq+i4IKiGaonc3MMnIrswKFwlReRCRBYZiZO/tHJwOcgZm57/f5fs7xH8/c5/l5/H3vc9/mjg0GE90jxqN3DSI6lt5Rs7lsPXfZNJusGS30nJzNLqbG/+8Febm6BULzALDpqbH6PaF1GDQLABuf/PFbn2gVBNUDwManYGgVBNUCwMYnJagdBMUDwMYnNagVBLuSg7H5SW1K95giKwAbn7Sk5GogewVg85NelOg9WQFg85Pe5PZg0AFg85NRyOnFoALA5iejCbYnAw4Am5+MKpjeDCgAbH4yukB71O8AsPnJLALpVb8CwOYns/G3Z5sNAJufzMqf3lX0UQgis2kyANz7k9k118M+A8DmJ6toqpd5CERC8xoA7v3Janz1NFcAEtolAeDen6zKW29zBSChNQgA9/5kdY17nCsACe1iALj3J1HU73WuACQ0BoCEZgd4+EPi+a3nuQKQ0BgAEhoDQEJjAEhodp4Ak6iie8R4uAKQ0BgAEhoDQEJjAEhoDAAJjQEgoTEAJDQGgITGAJDQGAASmmq/FE/a696tK27odR3atm2NDakZkCQ+5dIcSwdgZcoC3BRzg95laMNmQ4j99wX9tkH98fyUOTh3rkrHoozP0gGwh9gREhKidxm6GDSwH9I2JOPpCS8jL79Q73IMi+cAFnZl1yuwcc1S3HfvHXqXYlgMgMWFhYVi/hvTMPWFp4RdDZvCAAgi6eEErExZgI4dIvQuxVAYAIHcFHMD0ja+h17XX6t3KYbBAAgmsnMn3H3XbXqXYRiWvgpEl3o3ZS2WLF2hdxmGwQAIZP6iZKxYtUnvMgyFARCAJHkwa85bSE3L0rsUw2EALM7tdmPK9LnYvmOP3qUYkqUD8MhjE/UuIWij//kgJjw9Gna7Legxzp+/gAkvzMK+/QcVrMxaLB0AMwoLC8Xrs1/EsKGDZY1TWlaOseNfwg95x5QpzKIYAAPpEhWJt9+ajWt6RMsaJy+/EGPHT0VJ6WmFKrMu3gfwU4jdjs5//INq4/fv1xtpG5JlN//+A7l4eNQzbH4/MQB+GpX0APbuSsXKlAW4P+4etGnTWrGxkx5KwPLkeYiIaCdrnPStO/DEU1NRff6CQpVZn43vBm1e925dsW3zcoSGtrr4d7UOB/bs3Y/M7Bzs/zQXbrc74HE7dojArFeex5DBt8iqz+12Y97CZKxelx70GMfSO8qqIRBXJ5zRbK7m8BygGXa7DXNmTW7Q/AAQFhqK2GFDEDtsCM5UVCJ75x5kZe/Gt0fy/Br3rjsG4dUZE3F5RHtZ9VWcrcSE52fhYO5XssYRFQPQjIcT49Hnxp5NfqZjhwgkPZSApIcS8ONPPyNzew6ysnfj5KmSSz4b3rYNpk15GnHDh8qu7ch3+Rg/YQZKSspkjyUqHgI14U9XRiEj7X2EhYUGvK3H48GXhw4jMzsHH3z4X1RVVWNA/754fdZkRHbuJLu2bZm7MPO1xXA46mSPBYh7CMQA+GCz2bBq+SJFvlNcV+fE4W9/QJ/ePWGzBX9jCwCcThfeXPgO1m3YJruu+kQNAA+BfHhwZJxiX6hv1aol+va5XvY4RcdPYNKLr+HId/kKVEUAA+BVl6hITHr2cb3LaGBb5i7MfmMJLlyo0bsUS2EAvJgx7Tm0bn2Z3mUAAKrPX8Crry3mw2wq4Y0wL6ZOn4u5C97B0WM/6lrHN4e/R/yIx9n8KmIAvKg4W4lVa9Lwt4THMCJxHDZuzkJV9XnN68g/WoiwsDDN5xUJrwL5KSwsFMPuvh0PxMei941/0XTuL3K/xvrUbcjZ80lQd5z9IepVIAYgCFdHd8cDCbGIu28o2rcP12zestNnsCltOzalbcfpcmWbiAGggIWGtsI9QwcjcWScpq8acblcyNn7CeYtTFbsLjADQLJcd+2fkTgyDrHD7gjqznGgjv98CsPjH0VdnVP1uayMAVBYeHhb3B93Nx4cEYfu3bqqNs8TT03Bx5/wq45yMQAqsdls6H9zHySOjMPtg29p8OpyuXL27MMzE1+RNUZ42zaodTjgdLoUqsqcTBmAK7tegb59euldht+uiOyEhPvvRZeoSEXGW7J0JYqDPPYPsdsxoH9f3DnkVlRVVWN9agZSN2eh4mylIrWZjSkDMDz2Tsx7/SW9y7AMh6MOWdk5WLU2HccKftK7HE3xRhghNLQV/hEfi6wtK7A8eR4GDewn+6lVs+CzQNTAwAExGDggBgWFRVi9Lh2ZWTmodTj0Lks1XAHIq+iruuHVlycq8s01I2MAyKeSkjJsydipdxmqYgDIp+Rl6yx/mZQBIK9OFZdafu8PMADkQ/KytZbf+wMMAHlx4mQxtmbs0rsMTTAAdInklLVwuay/9wcYAGqkoLAI27I+1LsMzZjyUQgju+yyMBz6bEdA2zw7aSY+3P2xYjVc0yMa6RtTgvpxjTFPThHqBzW4AljQi5PGBdX8+/YfFKr5AQbAcoYMvgX9b+4T8HZutxtvLnhXhYqMjQGwkBYtWuCFiWOD2nbjpiwUFBYpXJHxMQAWkjgyuG+hnTtXhbeT/6N8QSbAAFhE+/bhePKJpKC2XZq8GpWV5xSuyBwYAIsYP25UUK9oycsvxPrUDBUqMgcGwAJ69bwGiSP/HvB2bknCyzPnC3PTyxsGwORatmyBObMmB3XZc826dBz28yedrIoBMLlxY5JwdXT3gLc7cbIY/3p7hfIFmQwDYGJ9e1+PMaMTg9r2ldmLUFtr3a86+osBMKl27cIx/41pQb1vaGvGB/j0wJcqVGU+DIBJde0SCacz8NcilpdX4M2F4t3x9YUBMKnvvj+K++IfxeIly1FTU+vXNh6PBy/NmIdffqlSuTrzYABMzOl0IeX99bg37hHs3PVRs59fs36LcA+7NYcBsICS0tOYOHk2kh6bgPyjhV4/k5dfiIVvpWhcmfExABbyRe7XiB8xBnPm/htVVdUX/776/AU8O2kmX6XuBQNgMW5JwtoNW3HP8CSkb90BSfJg6vS5KDp+Qu/SDImvRrSoirOVmD5zAZa+txrFxcr8iowVcQWwODZ/0xgAEhoDQEJjAEhoDAAJjQEgoTEAJDQGgITGAJDQGAASGgNAQmMASGgMgMLahbcNeBuPh2+o1wufBq2nS1QkWrVqCafTBafTCZfLBafLDcnthluSIEkS3G4JkuSGx9OwcUPsdkRFdcb4caMCntdRV6fgv4ICwQDU89db+2HGtOc0n7e2hq8n0QsPgerZvGUHTp4q0XzestPlms9Jv2IA6nG5XEhetk7zOUtKTms6J/2OAWgkKztH01eFH/j8EGodPATSCwPQiMNRh81bsjWbL2fPPs3moksxAF5s3JSpyaVJh6MOez/ar/o85BsD4MWp4lL87+sjqs+zaMkynKmoVH0e8o0B8CF7515Vx095fz1Wr01XdQ5qHgPgg5I/XF1fQWERRo+djMVLlqsyPgWGN8J8KC+vQEFhEaKv6iZ7rJ+KTuDA54ewe+8+HPjsEB99MBAGoAlffPmNXwFwSxJqa2pRfqYCxcVlOFVchuKSUhw/fgoHc79CSSmv8xuVLbpHDHdHPnS4PAKdOnWAJHng8fz6R5IkSJIHDocDNbW1qKmp5Ts3TYwrQBMqzlai4myl3mWQingSTEJjAEhoDAAJjQEgoTEAJDQGgITGAJDQGAASGgNAQmMASGgMAAmNASChMQAkNAaAhMYAkNAYABIaA0BCYwBIaPaCvFyb3kUQ6aEgL9fGFYCExgCQ0BgAEhoDQEKzA7+eDOhdCJGWfut5rgAkNAaAhHYxADwMIlHU73WuACS0BgHgKkBW17jHuQKQ0C4JAFcBsipvvc0VgITmNQBcBchqfPU0VwASms8AcBUgq2iql5tcARgCMrvmepiHQCS0ZgPAVYDMyp/e9WsFYAjIbPztWb8PgRgCMotAejWgcwCGgIwu0B4N+CSYISCjCqY3g7oKxBCQ0QTbk0FfBmUIyCjk9KKs+wAMAelNbg/KvhHGEJBelOg9RZs3ukeMR8nxiLxRcqer6KMQXA1IbUr3mGoNy9WAlKTWzlX1PTaDQHKofVSh2SELg0CB0OpwWvNjdgaBmqL1eaSuJ60MAwH6Xjwx3FUbhsLajHal8P/rawLeaV6fhAAAAABJRU5ErkJggg==">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Noto+Sans+JP:wght@400;500;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FAF8F2;
+    --paper-alt: #F2EFE6;
+    --ink: #232A34;
+    --ink-soft: #5B6270;
+    --line: #DCD6C4;
+    --line-strong: #C7C0AC;
+    --highlight: #FFD447;
+    --highlight-soft: #FFF3C4;
+    --green: #4C9A6A;
+    --blue: #3E7CB1;
+    --purple: #8C6FB0;
+    --red: #E8555A;
+    --white: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 32px,
+      linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 32px 100%,
+      var(--paper);
+    background-attachment: local;
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    min-height: 100vh;
+    padding: 28px 20px 80px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--ink);
+  }
+  h1 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 900;
+    font-size: 32px;
+    margin: 0;
+    letter-spacing: 0.02em;
+    position: relative;
+    display: inline-block;
+  }
+  h1::after {
+    content: "";
+    position: absolute;
+    left: -4px; right: -4px; bottom: 2px;
+    height: 12px;
+    background: var(--highlight);
+    z-index: -1;
+    opacity: 0.7;
+    transform: rotate(-0.5deg);
+  }
+  .subtitle {
+    font-size: 13px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+
+  .stats {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+  }
+  .ring-box { display: flex; align-items: center; gap: 10px; }
+  .ring-box svg { display: block; }
+  .ring-label { font-family: 'JetBrains Mono', monospace; }
+  .ring-label .pct { font-size: 22px; font-weight: 700; }
+  .ring-label .cap { font-size: 11px; color: var(--ink-soft); display: block; }
+
+  .next-deadline {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-soft);
+    text-align: right;
+  }
+  .next-deadline .days {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--red);
+  }
+
+  /* Tabs */
+  .tab-nav {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 22px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 0;
+  }
+  .tab-btn {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    background: none;
+    border: none;
+    padding: 8px 16px 10px;
+    cursor: pointer;
+    color: var(--ink-soft);
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+  }
+  .tab-btn.active {
+    color: var(--ink);
+    border-bottom: 3px solid var(--highlight);
+  }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* Add form */
+  .add-card {
+    background: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 28px;
+    box-shadow: 4px 4px 0 var(--line-strong);
+  }
+  .add-card h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    margin: 0 0 12px;
+    color: var(--ink-soft);
+  }
+  .add-grid {
+    display: grid;
+    grid-template-columns: 1fr 0.8fr 0.8fr 1.3fr 1fr 0.9fr 0.7fr auto;
+    gap: 10px;
+    align-items: end;
+  }
+  @media (max-width: 1100px) {
+    .add-grid { grid-template-columns: 1fr 1fr 1fr; }
+  }
+  @media (max-width: 720px) {
+    .add-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11px; color: var(--ink-soft); font-weight: 500; }
+  .field input, .field select {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 14px;
+    padding: 9px 10px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--ink);
+  }
+  .add-btn {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    background: var(--ink);
+    color: var(--paper);
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.1s;
+  }
+  .add-btn:hover { transform: translateY(-1px); }
+  .add-btn:active { transform: translateY(0); }
+
+  .weekday-picker {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .wd-chip {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    background: var(--paper);
+    cursor: pointer;
+    font-size: 13px;
+    color: var(--ink-soft);
+    user-select: none;
+  }
+  .wd-chip input { display: none; }
+  .wd-chip:has(input:checked), .wd-chip.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+    font-weight: 700;
+  }
+
+  /* Books */
+  .book-overview-card {
+    background: var(--white);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+    box-shadow: 4px 4px 0 var(--line-strong);
+  }
+  .book-overview-card h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    margin: 0 0 14px;
+  }
+  .bo-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .bo-row:last-child { margin-bottom: 0; }
+  .bo-name {
+    font-size: 12px;
+    width: 120px;
+    flex: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .bo-track {
+    flex: 1;
+    height: 16px;
+    background: var(--paper-alt);
+    border-radius: 8px;
+    overflow: hidden;
+    position: relative;
+  }
+  .bo-fill {
+    height: 100%;
+    border-radius: 8px;
+    transition: width 0.4s ease;
+  }
+  .bo-pct {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    width: 40px;
+    flex: none;
+    text-align: right;
+    color: var(--ink-soft);
+  }
+
+  .book-card {
+    background: var(--paper-alt);
+    border: 2px dashed var(--line-strong);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 28px;
+  }
+  .book-card h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    margin: 0 0 12px;
+    color: var(--ink-soft);
+  }
+  .book-add-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 0.8fr auto;
+    gap: 10px;
+    align-items: end;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 720px) { .book-add-grid { grid-template-columns: 1fr 1fr; } }
+  .book-list { display: flex; flex-direction: column; gap: 6px; }
+  .book-group { display: flex; flex-direction: column; gap: 10px; margin-bottom: 6px; }
+  .book-group-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--ink-soft);
+    padding-bottom: 4px;
+    border-bottom: 1.5px solid var(--line-strong);
+    margin-top: 6px;
+  }
+  .book-item {
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .book-item-top {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .book-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .book-name { font-size: 13.5px; font-weight: 700; flex: 1; }
+  .book-pages {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+  }
+  .book-bar-track {
+    height: 7px;
+    background: var(--line);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .book-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
+  .book-estimate {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    margin-top: 5px;
+  }
+  .book-estimate.done { color: var(--green); font-weight: 700; }
+  .book-estimate .est-date { color: var(--purple); font-weight: 700; }
+
+  .book-schedule {
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line-strong);
+  }
+  .book-schedule-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .book-sched-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-bottom: 10px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .book-sched-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+  }
+  .book-sched-row.done { opacity: 0.5; }
+  .book-sched-row .bs-check { flex: none; font-size: 11px; width: 14px; }
+  .book-sched-row .bs-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    flex: none;
+    width: 58px;
+  }
+  .book-sched-row .bs-pages {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--ink-soft);
+    flex: none;
+  }
+  .book-sched-row .bs-content { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .book-sched-empty { font-size: 11px; color: var(--line-strong); margin-bottom: 8px; }
+  .book-chart-wrap { width: 100%; }
+  .book-chart-svg { width: 100%; height: auto; display: block; }
+  .book-chart-legend {
+    display: flex;
+    gap: 14px;
+    font-size: 9.5px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+  }
+  .legend-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+  .legend-line {
+    display: inline-block;
+    width: 12px;
+    height: 0;
+    border-top: 2px dashed var(--line-strong);
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+
+  .book-del {
+    font-size: 14px;
+    color: var(--line-strong);
+    background: none;
+    border: none;
+    cursor: pointer;
+    flex: none;
+  }
+  .book-del:hover { color: var(--red); }
+  .page-hint {
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin-top: 4px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* Weekly 24h timeline (the signature element) */
+  .week-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .week-title .nav-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: none;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    padding: 3px 9px;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .week-title .nav-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  .week-timeline-wrap {
+    display: grid;
+    grid-template-columns: 46px repeat(7, 1fr);
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .wt-corner {
+    border-bottom: 1.5px solid var(--line-strong);
+    border-right: 1px solid var(--line);
+  }
+  .wt-head {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    text-align: center;
+    padding: 7px 2px 6px;
+    border-bottom: 1.5px solid var(--line-strong);
+    border-right: 1px solid var(--line);
+    color: var(--ink-soft);
+  }
+  .wt-head:last-child { border-right: none; }
+  .wt-head.today { color: var(--ink); font-weight: 700; background: var(--highlight-soft); }
+  .wt-head .dow { display: block; font-weight: 700; font-size: 11px; }
+  .wt-hourlabels { border-right: 1px solid var(--line); position: relative; }
+  .wt-hourlabels .hr {
+    height: 36px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-soft);
+    text-align: right;
+    padding-right: 5px;
+    line-height: 36px;
+    border-bottom: 1px dashed var(--line-strong);
+    box-sizing: border-box;
+  }
+  .wt-daycol {
+    position: relative;
+    border-right: 1px solid var(--line);
+  }
+  .wt-daycol:last-child { border-right: none; }
+  .wt-daycol.today { background: rgba(255, 212, 71, 0.08); }
+  .wt-slot {
+    height: 12px;
+    border-bottom: 1px dotted var(--line);
+    box-sizing: border-box;
+  }
+  .wt-slot.hour-end { border-bottom: 1px dashed var(--line-strong); }
+  .wt-block {
+    position: absolute;
+    left: 2px;
+    right: 2px;
+    border-radius: 5px;
+    padding: 2px 5px;
+    color: var(--white);
+    font-size: 9.5px;
+    line-height: 1.25;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.15);
+  }
+  .wt-block.done { opacity: 0.4; text-decoration: line-through; }
+  .wt-block .tb-time { font-size: 8.5px; opacity: 0.85; display: block; }
+
+  .no-time-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .no-time-list .chip { flex: none; max-width: 220px; }
+  .no-time-hint { font-size: 11px; color: var(--ink-soft); margin-bottom: 8px; }
+
+  .gcal-link {
+    font-size: 10.5px;
+    color: var(--blue);
+    text-decoration: none;
+    border: 1.3px solid var(--blue);
+    border-radius: 6px;
+    padding: 2px 7px;
+    flex: none;
+    white-space: nowrap;
+  }
+  .gcal-link:hover { background: var(--blue); color: var(--white); }
+  .ics-btn {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 20px;
+    padding: 6px 14px;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .ics-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .header-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .data-btn {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 11.5px;
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 20px;
+    padding: 5px 12px;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .data-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .cloud-panel {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 8px;
+    padding: 10px 12px;
+    background: var(--white);
+    border: 1.5px solid var(--blue);
+    border-radius: 10px;
+  }
+  .cloud-panel input {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    padding: 6px 9px;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 8px;
+    background: var(--paper);
+    color: var(--ink);
+    flex: 1;
+    min-width: 150px;
+  }
+  .cloud-panel input:focus { outline: none; border-color: var(--blue); }
+  .cloud-status {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    width: 100%;
+  }
+  .toast {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--ink);
+    color: var(--paper);
+    font-size: 13px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .chip {
+    font-size: 11.5px;
+    line-height: 1.35;
+    padding: 5px 7px;
+    border-radius: 6px;
+    color: var(--white);
+    cursor: pointer;
+    position: relative;
+    word-break: break-word;
+  }
+  .chip.done {
+    opacity: 0.55;
+    text-decoration: line-through;
+    text-decoration-thickness: 2px;
+  }
+  .chip .subj { font-weight: 700; display: block; font-size: 10.5px; opacity: 0.85; }
+
+  /* Task list */
+  .list-title {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+  .task-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .task-row.done { opacity: 0.5; }
+  .check {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--ink);
+    flex: none;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--white);
+  }
+  .check svg { width: 16px; height: 16px; opacity: 0; transform: scale(0.5); transition: all 0.18s ease; }
+  .task-row.done .check { background: var(--green); border-color: var(--green); }
+  .task-row.done .check svg { opacity: 1; transform: scale(1); }
+
+  .tag {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 20px;
+    flex: none;
+  }
+  .task-content { flex: 1; min-width: 0; }
+  .task-content .txt { font-size: 14px; }
+  .task-row.done .txt { text-decoration: line-through; }
+  .task-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .task-meta .overdue { color: var(--red); font-weight: 700; }
+  .del-btn {
+    font-size: 16px;
+    color: var(--line-strong);
+    background: none;
+    border: none;
+    cursor: pointer;
+    flex: none;
+    padding: 4px 6px;
+    line-height: 1;
+  }
+  .del-btn:hover { color: var(--red); }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--ink-soft);
+    font-size: 13px;
+  }
+
+  /* Actual study record */
+  .record-card {
+    background: var(--white);
+    border: 2px solid var(--green);
+    border-radius: 14px;
+    padding: 18px;
+    margin-top: 32px;
+    margin-bottom: 28px;
+    box-shadow: 4px 4px 0 rgba(76, 154, 106, 0.25);
+  }
+  .record-card h2 {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    font-size: 15px;
+    margin: 0 0 4px;
+    color: var(--green);
+  }
+  .record-card .rc-desc {
+    font-size: 11.5px;
+    color: var(--ink-soft);
+    margin-bottom: 12px;
+  }
+  .record-list { display: flex; flex-direction: column; gap: 8px; }
+  .record-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--paper-alt);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .record-row .rr-date {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-soft);
+    flex: none;
+    width: 78px;
+  }
+  .record-row .txt { font-size: 13.5px; }
+  .record-row .rr-minutes {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--green);
+    font-weight: 700;
+    flex: none;
+  }
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .filter-bar button {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 12px;
+    background: var(--white);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 20px;
+    padding: 6px 14px;
+    cursor: pointer;
+    color: var(--ink-soft);
+  }
+  .filter-bar button.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  .loading { text-align: center; padding: 60px; color: var(--ink-soft); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>予定帳</h1>
+      <div class="subtitle">教科を色で管理して、今週の学習をひと目で</div>
+      <div class="header-actions" style="margin-top:10px;">
+        <button class="data-btn" id="exportDataBtn">💾 データを保存(ファイル)</button>
+        <button class="data-btn" id="importDataBtn">📂 データを読み込む</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;">
+        <select id="snapshotSelect" class="data-btn" style="display:none;"></select>
+        <button class="data-btn" id="restoreSnapshotBtn" style="display:none;">🕒 この時点に戻す</button>
+        <button class="data-btn" id="cloudToggleBtn">☁ クラウド同期</button>
+      </div>
+      <div class="cloud-panel" id="cloudPanel" style="display:none;">
+        <input type="text" id="cloudUrlInput" placeholder="Web App の URL（https://script.google.com/...）">
+        <input type="text" id="cloudKeyInput" placeholder="シークレットキー">
+        <button class="data-btn" id="cloudSaveBtn">設定を保存</button>
+        <button class="data-btn" id="cloudUploadBtn">⬆ アップロード</button>
+        <button class="data-btn" id="cloudDownloadBtn">⬇ ダウンロード</button>
+        <div class="cloud-status" id="cloudStatus"></div>
+      </div>
+      <div class="subtitle" id="autoBackupNote" style="margin-top:4px; font-size:10.5px;"></div>
+    </div>
+    <div class="stats">
+      <div class="ring-box">
+        <svg width="52" height="52" viewBox="0 0 52 52">
+          <circle cx="26" cy="26" r="22" fill="none" stroke="var(--line)" stroke-width="6"/>
+          <circle id="ringProgress" cx="26" cy="26" r="22" fill="none" stroke="var(--green)" stroke-width="6"
+            stroke-linecap="round" stroke-dasharray="138.2" stroke-dashoffset="138.2"
+            transform="rotate(-90 26 26)" style="transition: stroke-dashoffset 0.5s ease;"/>
+        </svg>
+        <div class="ring-label">
+          <span class="pct" id="pctText">0%</span>
+          <span class="cap">今週の達成率</span>
+        </div>
+      </div>
+      <div class="next-deadline" id="nextDeadline"></div>
+      <div class="next-deadline" id="weekActualTime" style="color:var(--green);"></div>
+    </div>
+  </header>
+
+  <div class="tab-nav">
+    <button class="tab-btn active" data-page="pageSchedule">📅 予定</button>
+    <button class="tab-btn" data-page="pageBooks">📚 参考書</button>
+    <button class="tab-btn" data-page="pageRecurring">🔁 定期登録</button>
+  </div>
+
+  <div class="page" id="pageRecurring">
+  <div class="add-card">
+    <h2>🔁 定期予定を一括登録</h2>
+    <div class="rc-desc" style="margin-bottom:14px;">登録済みの参考書を、同じ曜日・時間で繰り返し予定に一括登録できます（例：毎週火・木・土の19:00に青チャートを10ページずつ）。</div>
+    <div class="rc-desc" id="recurNoBookHint" style="display:none; color:var(--red);">先に「📚 参考書」タブで参考書を登録してください。</div>
+    <div class="add-grid" style="grid-template-columns: 1.4fr 0.9fr 1fr 0.9fr;">
+      <div class="field">
+        <label>参考書</label>
+        <select id="inRecurBookSelect"></select>
+      </div>
+      <div class="field">
+        <label>1回あたりページ数</label>
+        <input type="number" id="inRecurPages" placeholder="10" min="1">
+      </div>
+      <div class="field">
+        <label>開始時刻</label>
+        <input type="time" id="inRecurTime" step="1200" value="19:00">
+      </div>
+      <div class="field">
+        <label>目安(分)</label>
+        <input type="number" id="inRecurMinutes" placeholder="60" min="0" step="5">
+      </div>
+    </div>
+    <div class="weekday-picker" id="weekdayPicker">
+      <label class="wd-chip"><input type="checkbox" value="1"><span>月</span></label>
+      <label class="wd-chip"><input type="checkbox" value="2"><span>火</span></label>
+      <label class="wd-chip"><input type="checkbox" value="3"><span>水</span></label>
+      <label class="wd-chip"><input type="checkbox" value="4"><span>木</span></label>
+      <label class="wd-chip"><input type="checkbox" value="5"><span>金</span></label>
+      <label class="wd-chip"><input type="checkbox" value="6"><span>土</span></label>
+      <label class="wd-chip"><input type="checkbox" value="0"><span>日</span></label>
+    </div>
+    <div class="add-grid" style="grid-template-columns: 1fr 1fr auto; margin-top:12px;">
+      <div class="field">
+        <label>期間（開始日）</label>
+        <input type="date" id="inRecurStart">
+      </div>
+      <div class="field">
+        <label>期間（終了日）</label>
+        <input type="date" id="inRecurEnd">
+      </div>
+      <button class="add-btn" id="addRecurBtn">＋ 一括登録</button>
+    </div>
+  </div>
+  </div>
+
+  <div class="page" id="pageBooks">
+  <div class="book-overview-card" id="bookOverviewCard" style="display:none;">
+    <h2>📊 参考書の進捗グラフ</h2>
+    <div id="bookOverviewChart"></div>
+  </div>
+  <div class="book-card">
+    <h2>参考書を登録</h2>
+    <div class="book-add-grid">
+      <div class="field">
+        <label>参考書名</label>
+        <input type="text" id="inBookName" placeholder="例: 青チャート数学Ⅰ+A">
+      </div>
+      <div class="field">
+        <label>教科</label>
+        <select id="inBookSubject"></select>
+      </div>
+      <div class="field">
+        <label>総ページ数</label>
+        <input type="number" id="inBookPages" placeholder="320" min="1">
+      </div>
+      <button class="add-btn" id="addBookBtn">＋ 登録</button>
+    </div>
+    <div class="book-list" id="bookList"></div>
+  </div>
+  </div>
+
+  <div class="page active" id="pageSchedule">
+  <div class="add-card">
+    <h2>タスクを追加</h2>
+    <div class="add-grid">
+      <div class="field">
+        <label>参考書(任意)</label>
+        <select id="inBookSelect">
+          <option value="">— 選択しない —</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>教科</label>
+        <select id="inSubject"></select>
+      </div>
+      <div class="field">
+        <label>今日のページ数</label>
+        <input type="number" id="inPagesToday" placeholder="10" min="1">
+      </div>
+      <div class="field">
+        <label>内容</label>
+        <input type="text" id="inContent" placeholder="例: 二次関数の問題集 p20-25">
+      </div>
+      <div class="field">
+        <label>実行日</label>
+        <input type="date" id="inDate">
+      </div>
+      <div class="field">
+        <label>開始時刻(任意)</label>
+        <input type="time" id="inStartTime" step="1200">
+      </div>
+      <div class="field">
+        <label>目安(分)</label>
+        <input type="number" id="inMinutes" placeholder="60" min="0" step="5">
+      </div>
+      <button class="add-btn" id="addBtn">＋ 追加</button>
+      <button class="add-btn" id="cancelEditBtn" style="display:none; background:var(--ink-soft);">キャンセル</button>
+    </div>
+    <div class="page-hint" id="pageHint"></div>
+  </div>
+
+  <div class="week-title">
+    <button class="nav-btn" id="prevWeek">←</button>
+    今週の24時間スケジュール
+    <button class="nav-btn" id="nextWeek">→</button>
+    <span id="weekRange" style="font-family:'JetBrains Mono',monospace; font-weight:400; font-size:11px; color:var(--ink-soft);"></span>
+  </div>
+  <div class="week-timeline-wrap" id="weekTimelineWrap"></div>
+  <div class="no-time-hint" id="noTimeHint" style="display:none;">時間未設定のタスク（開始時刻を入れるとタイムラインに表示されます）</div>
+  <div class="no-time-list" id="noTimeList"></div>
+
+  <div class="list-title" style="display:flex; align-items:center; justify-content:space-between;">
+    <span>タスク一覧</span>
+    <button class="ics-btn" id="exportIcsBtn">📅 Googleカレンダー用にエクスポート(.ics)</button>
+  </div>
+  <div class="filter-bar">
+    <button class="filter-btn active" data-f="all">すべて</button>
+    <button class="filter-btn" data-f="pending">未完了</button>
+    <button class="filter-btn" data-f="done">完了</button>
+  </div>
+  <div id="taskList"><div class="loading">読み込み中...</div></div>
+
+  <div class="record-card">
+    <h2>📝 学習記録（実績）</h2>
+    <div class="rc-desc">タスクを完了にすると、ここに自動で記録されます。</div>
+    <div class="record-list" id="recordList"></div>
+  </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// このファイルを直接（file://で）開いた場合、window.storage（Claudeのチャット画面内でのみ
+// 使える保存機能）は存在しないため、ブラウザ標準の localStorage を使う互換レイヤーを用意する。
+const storage = {
+  async get(key) {
+    const v = localStorage.getItem(key);
+    return v === null ? null : { key, value: v };
+  },
+  async set(key, value) {
+    localStorage.setItem(key, value);
+    return { key, value };
+  },
+  async delete(key) {
+    localStorage.removeItem(key);
+    return { key, deleted: true };
+  }
+};
+
+const COLORS = ['#4C9A6A', '#3E7CB1', '#8C6FB0', '#E8555A', '#D9A441', '#5B8C8C'];
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>';
+const SUBJECTS = ['数学1A','数学2B','数学3C','英文法','英語長文','英作文','現代文','古文','漢文','化学基礎','地学基礎','地理','政治経済','情報','その他'];
+
+let tasks = [];
+let books = [];
+let records = [];
+let subjectColors = {};
+let weekOffset = 0;
+let editingTaskId = null;
+let filter = 'all';
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function gcalDatesParam(dateStr, timeStr, minutes) {
+  const start = timeStr ? new Date(`${dateStr}T${timeStr}:00`) : new Date(`${dateStr}T09:00:00`);
+  const durMin = minutes || 60;
+  const end = new Date(start.getTime() + durMin * 60000);
+  const fmt = d => `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+  return `${fmt(start)}/${fmt(end)}`;
+}
+
+function gcalUrl(task) {
+  const dates = gcalDatesParam(task.date, task.startTime, task.minutes);
+  const text = encodeURIComponent(`[勉強] ${task.subject}: ${task.content}`);
+  const details = encodeURIComponent(task.content);
+  return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${text}&dates=${dates}&details=${details}`;
+}
+
+function buildICS(list) {
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//StudyPlanner//JP', 'CALSCALE:GREGORIAN'];
+  list.forEach(t => {
+    const start = t.startTime ? new Date(`${t.date}T${t.startTime}:00`) : new Date(`${t.date}T09:00:00`);
+    const dur = t.minutes || 60;
+    const end = new Date(start.getTime() + dur * 60000);
+    const fmt = d => `${d.getFullYear()}${pad2(d.getMonth()+1)}${pad2(d.getDate())}T${pad2(d.getHours())}${pad2(d.getMinutes())}00`;
+    lines.push('BEGIN:VEVENT');
+    lines.push(`UID:${t.id}@study-planner`);
+    lines.push(`DTSTAMP:${fmt(new Date())}`);
+    lines.push(`DTSTART:${fmt(start)}`);
+    lines.push(`DTEND:${fmt(end)}`);
+    lines.push(`SUMMARY:[勉強] ${t.subject}: ${t.content}`);
+    lines.push('END:VEVENT');
+  });
+  lines.push('END:VCALENDAR');
+  return lines.join('\r\n');
+}
+
+function recomputeBookPages(bookId) {
+  const book = books.find(b => b.id === bookId);
+  if (!book) return;
+  const relevant = tasks.filter(t => t.bookId === bookId && t.pageEnd);
+  book.plannedPage = relevant.length ? Math.max(...relevant.map(t => t.pageEnd)) : 0;
+  const doneRelevant = relevant.filter(t => t.done);
+  book.currentPage = doneRelevant.length ? Math.max(...doneRelevant.map(t => t.pageEnd)) : 0;
+}
+
+function fmtJDate(d) {
+  return `${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+}
+
+function bookEstimate(book) {
+  const remaining = Math.max(0, book.totalPages - book.currentPage);
+  if (remaining === 0 && book.currentPage > 0) return { status: 'done' };
+
+  const doneTasks = tasks.filter(t => t.bookId === book.id && t.done && t.pageEnd && t.pageStart);
+  if (!doneTasks.length) return { status: 'no-data' };
+
+  const totalPagesRead = doneTasks.reduce((s, t) => s + (t.pageEnd - t.pageStart + 1), 0);
+  const dates = doneTasks.map(t => t.date).sort();
+  const firstDate = new Date(dates[0]);
+  const today = new Date(todayStr());
+  const daySpan = Math.max(1, Math.round((today - firstDate) / 86400000) + 1);
+  const avgPerDay = totalPagesRead / daySpan;
+  if (avgPerDay <= 0) return { status: 'no-data' };
+
+  const daysNeeded = Math.ceil(remaining / avgPerDay);
+  const estDate = new Date(today);
+  estDate.setDate(estDate.getDate() + daysNeeded);
+  return { status: 'ok', avgPerDay, daysNeeded, estDate };
+}
+
+function buildBookChartSVG(book, bookTasks) {
+  if (!bookTasks.length) return null;
+  const w = 400, h = 130, padL = 32, padR = 8, padT = 10, padB = 20;
+  const innerW = w - padL - padR, innerH = h - padT - padB;
+  const sorted = bookTasks.slice().sort((a, b) => a.date.localeCompare(b.date));
+  const dates = sorted.map(t => t.date);
+  const minDate = new Date(dates[0]);
+  const maxDate = new Date(dates[dates.length - 1]);
+  const dayMs = 86400000;
+  const spanDays = Math.max(1, Math.round((maxDate - minDate) / dayMs));
+  const totalPages = Math.max(1, book.totalPages);
+
+  const xFor = (dateStr) => {
+    const days = Math.round((new Date(dateStr) - minDate) / dayMs);
+    return padL + (spanDays === 0 ? 0 : days / spanDays) * innerW;
+  };
+  const yFor = (pages) => {
+    const clamped = Math.min(pages, totalPages);
+    return padT + innerH - (clamped / totalPages) * innerH;
+  };
+
+  const color = colorFor(book.subject || book.name);
+  const plannedPts = sorted.map(t => `${xFor(t.date).toFixed(1)},${yFor(t.pageEnd).toFixed(1)}`).join(' ');
+  const doneSorted = sorted.filter(t => t.done);
+  const actualPts = doneSorted.map(t => `${xFor(t.date).toFixed(1)},${yFor(t.pageEnd).toFixed(1)}`).join(' ');
+  const goalY = yFor(totalPages).toFixed(1);
+
+  let svg = `<svg viewBox="0 0 ${w} ${h}" class="book-chart-svg" preserveAspectRatio="none">`;
+  svg += `<line x1="${padL}" y1="${goalY}" x2="${w-padR}" y2="${goalY}" stroke="${color}" stroke-dasharray="3,3" stroke-width="1" opacity="0.5"/>`;
+  svg += `<text x="${w-padR}" y="${goalY-3}" font-size="8" fill="#8a8a8a" text-anchor="end">全${totalPages}p</text>`;
+  svg += `<line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="#c7c0ac" stroke-width="1"/>`;
+  svg += `<line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="#c7c0ac" stroke-width="1"/>`;
+  svg += `<polyline points="${plannedPts}" fill="none" stroke="#c7c0ac" stroke-width="2" stroke-dasharray="4,3"/>`;
+  if (actualPts) {
+    svg += `<polyline points="${actualPts}" fill="none" stroke="${color}" stroke-width="2.5"/>`;
+    doneSorted.forEach(t => {
+      svg += `<circle cx="${xFor(t.date).toFixed(1)}" cy="${yFor(t.pageEnd).toFixed(1)}" r="2.5" fill="${color}"/>`;
+    });
+  }
+  svg += `<text x="${padL}" y="${h-6}" font-size="8" fill="#8a8a8a">${dates[0].slice(5)}</text>`;
+  svg += `<text x="${w-padR}" y="${h-6}" font-size="8" fill="#8a8a8a" text-anchor="end">${dates[dates.length-1].slice(5)}</text>`;
+  svg += `</svg>`;
+  return svg;
+}
+
+function colorFor(subject) {
+  if (!subjectColors[subject]) {
+    const idx = Object.keys(subjectColors).length % COLORS.length;
+    subjectColors[subject] = COLORS[idx];
+  }
+  return subjectColors[subject];
+}
+
+function fmtDate(d) {
+  const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), dd = String(d.getDate()).padStart(2,'0');
+  return `${y}-${m}-${dd}`;
+}
+function todayStr() { return fmtDate(new Date()); }
+
+async function loadTasks() {
+  try {
+    const res = await storage.get('tasks');
+    tasks = res ? JSON.parse(res.value) : [];
+  } catch (e) {
+    tasks = [];
+  }
+  try {
+    const res2 = await storage.get('books');
+    books = res2 ? JSON.parse(res2.value) : [];
+  } catch (e) {
+    books = [];
+  }
+  try {
+    const res3 = await storage.get('records');
+    records = res3 ? JSON.parse(res3.value) : [];
+  } catch (e) {
+    records = [];
+  }
+  books.forEach(b => {
+    if (b.plannedPage === undefined) b.plannedPage = b.currentPage || 0;
+  });
+  render();
+  await maintainSnapshots();
+}
+
+async function saveTasks() {
+  try {
+    await storage.set('tasks', JSON.stringify(tasks));
+  } catch (e) {
+    console.error('保存に失敗しました', e);
+  }
+}
+
+async function saveBooks() {
+  try {
+    await storage.set('books', JSON.stringify(books));
+  } catch (e) {
+    console.error('保存に失敗しました', e);
+  }
+}
+
+async function saveRecords() {
+  try {
+    await storage.set('records', JSON.stringify(records));
+  } catch (e) {
+    console.error('保存に失敗しました', e);
+  }
+}
+
+async function getCloudConfig() {
+  try {
+    const res = await storage.get('cloudConfig');
+    return res ? JSON.parse(res.value) : { apiUrl: '', key: '' };
+  } catch (e) {
+    return { apiUrl: '', key: '' };
+  }
+}
+
+async function setCloudConfig(cfg) {
+  try {
+    await storage.set('cloudConfig', JSON.stringify(cfg));
+  } catch (e) {
+    console.error('保存に失敗しました', e);
+  }
+}
+
+function getCloudInputs() {
+  return {
+    apiUrl: document.getElementById('cloudUrlInput').value.trim(),
+    key: document.getElementById('cloudKeyInput').value.trim()
+  };
+}
+
+async function initCloudPanel() {
+  const cfg = await getCloudConfig();
+  document.getElementById('cloudUrlInput').value = cfg.apiUrl || '';
+  document.getElementById('cloudKeyInput').value = cfg.key || '';
+}
+
+function setCloudStatus(msg) {
+  document.getElementById('cloudStatus').textContent = msg;
+}
+
+async function cloudUpload() {
+  const cfg = getCloudInputs();
+  if (!cfg.apiUrl || !cfg.key) {
+    showToast('Web AppのURLとシークレットキーを入力してください。');
+    return;
+  }
+  await setCloudConfig(cfg);
+  setCloudStatus('アップロード中...');
+  try {
+    const res = await fetch(`${cfg.apiUrl}?key=${encodeURIComponent(cfg.key)}`, {
+      method: 'POST',
+      body: JSON.stringify({ tasks, books, records })
+    });
+    const data = await res.json();
+    if (data.error) {
+      setCloudStatus('');
+      showToast('アップロード失敗（' + data.error + '）。URL・キーを確認してください。');
+      return;
+    }
+    setCloudStatus('最終アップロード: ' + new Date().toLocaleString('ja-JP'));
+    showToast('クラウドにアップロードしました。');
+  } catch (e) {
+    setCloudStatus('');
+    showToast('通信エラーが発生しました。URLやネットワークを確認してください。');
+  }
+}
+
+async function cloudDownload() {
+  const cfg = getCloudInputs();
+  if (!cfg.apiUrl || !cfg.key) {
+    showToast('Web AppのURLとシークレットキーを入力してください。');
+    return;
+  }
+  await setCloudConfig(cfg);
+  setCloudStatus('取得中...');
+  try {
+    const res = await fetch(`${cfg.apiUrl}?key=${encodeURIComponent(cfg.key)}`);
+    const data = await res.json();
+    if (data.error) {
+      setCloudStatus('');
+      showToast('取得失敗（' + data.error + '）。URL・キーを確認してください。');
+      return;
+    }
+    if (!Array.isArray(data.tasks) || !Array.isArray(data.books)) {
+      setCloudStatus('');
+      showToast('データの形式が正しくありません。');
+      return;
+    }
+    const ok = confirm(`クラウドの内容（タスク${data.tasks.length}件・参考書${data.books.length}件・記録${(data.records||[]).length}件）で現在のデータを上書きします。よろしいですか？`);
+    if (!ok) { setCloudStatus(''); return; }
+    tasks = data.tasks;
+    books = data.books;
+    records = Array.isArray(data.records) ? data.records : [];
+    books.forEach(b => {
+      if (b.plannedPage === undefined) b.plannedPage = b.currentPage || 0;
+    });
+    render();
+    await saveTasks();
+    await saveBooks();
+    await saveRecords();
+    setCloudStatus('最終ダウンロード: ' + new Date().toLocaleString('ja-JP'));
+    showToast('クラウドから取得しました。');
+  } catch (e) {
+    setCloudStatus('');
+    showToast('通信エラーが発生しました。URLやネットワークを確認してください。');
+  }
+}
+
+const SNAPSHOT_RETAIN_DAYS = 30;
+
+async function maintainSnapshots() {
+  let index = [];
+  try {
+    const res = await storage.get('snapshotIndex');
+    index = res ? JSON.parse(res.value) : [];
+  } catch (e) {
+    index = [];
+  }
+
+  const today = todayStr();
+  if (!index.includes(today)) {
+    try {
+      await storage.set(`snapshot:${today}`, JSON.stringify({ tasks, books, records }));
+      index.push(today);
+    } catch (e) {
+      console.error('自動バックアップに失敗しました', e);
+    }
+  }
+
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - SNAPSHOT_RETAIN_DAYS);
+  const cutoffStr = fmtDate(cutoff);
+  const keep = [];
+  for (const d of index) {
+    if (d < cutoffStr) {
+      try { await storage.delete(`snapshot:${d}`); } catch (e) {}
+    } else {
+      keep.push(d);
+    }
+  }
+  index = keep;
+
+  try {
+    await storage.set('snapshotIndex', JSON.stringify(index));
+  } catch (e) {
+    console.error('保存に失敗しました', e);
+  }
+
+  renderSnapshotUI(index);
+}
+
+function renderSnapshotUI(index) {
+  const note = document.getElementById('autoBackupNote');
+  const sel = document.getElementById('snapshotSelect');
+  const btn = document.getElementById('restoreSnapshotBtn');
+  if (!index.length) {
+    note.textContent = '';
+    sel.style.display = 'none';
+    btn.style.display = 'none';
+    return;
+  }
+  note.textContent = `自動的に直近${SNAPSHOT_RETAIN_DAYS}日分がこの端末に保存されています（保存操作は不要です）`;
+  const sorted = index.slice().sort().reverse();
+  sel.innerHTML = sorted.map(d => `<option value="${d}">${d}</option>`).join('');
+  sel.style.display = 'inline-block';
+  btn.style.display = 'inline-block';
+}
+
+async function restoreSnapshot(dateStr) {
+  try {
+    const res = await storage.get(`snapshot:${dateStr}`);
+    if (!res) { showToast('この日のバックアップは見つかりませんでした。'); return; }
+    const data = JSON.parse(res.value);
+    const ok = confirm(`${dateStr} 時点の状態（タスク${data.tasks.length}件・参考書${data.books.length}件・記録${data.records.length}件）に戻します。現在のデータは上書きされます。よろしいですか？`);
+    if (!ok) return;
+    tasks = data.tasks || [];
+    books = data.books || [];
+    records = data.records || [];
+    books.forEach(b => {
+      if (b.plannedPage === undefined) b.plannedPage = b.currentPage || 0;
+    });
+    render();
+    await saveTasks();
+    await saveBooks();
+    await saveRecords();
+    showToast(`${dateStr} 時点に復元しました。`);
+  } catch (e) {
+    showToast('復元に失敗しました。');
+  }
+}
+
+function getWeekDates(offset) {
+  const now = new Date();
+  const day = now.getDay(); // 0 Sun - 6 Sat
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + diffToMonday + offset * 7);
+  monday.setHours(0,0,0,0);
+  const dates = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(monday);
+    d.setDate(monday.getDate() + i);
+    dates.push(d);
+  }
+  return dates;
+}
+
+function renderWeekTimeline() {
+  const dow = ['月','火','水','木','金','土','日'];
+  const dates = getWeekDates(weekOffset);
+  const dateStrs = dates.map(fmtDate);
+  const today = todayStr();
+  const hourH = 36;
+  const slotH = hourH / 3; // 20分刻み
+
+  document.getElementById('weekRange').textContent =
+    `${dates[0].getMonth()+1}/${dates[0].getDate()} - ${dates[6].getMonth()+1}/${dates[6].getDate()}`;
+
+  const wrap = document.getElementById('weekTimelineWrap');
+  let html = '<div class="wt-corner"></div>';
+  dates.forEach((d, i) => {
+    const isToday = dateStrs[i] === today;
+    html += `<div class="wt-head ${isToday ? 'today' : ''}"><span class="dow">${dow[i]}</span>${d.getMonth()+1}/${d.getDate()}</div>`;
+  });
+
+  let hourLabelsHtml = '';
+  for (let h = 0; h < 24; h++) hourLabelsHtml += `<div class="hr">${pad2(h)}:00</div>`;
+  html += `<div class="wt-hourlabels" style="height:${hourH*24}px">${hourLabelsHtml}</div>`;
+
+  dates.forEach((d, i) => {
+    let rowsHtml = '';
+    for (let h = 0; h < 24; h++) {
+      for (let seg = 0; seg < 3; seg++) {
+        rowsHtml += `<div class="wt-slot${seg === 2 ? ' hour-end' : ''}"></div>`;
+      }
+    }
+    const isToday = dateStrs[i] === today;
+    html += `<div class="wt-daycol ${isToday ? 'today' : ''}" style="height:${hourH*24}px" data-date="${dateStrs[i]}">${rowsHtml}</div>`;
+  });
+
+  wrap.innerHTML = html;
+
+  const allNoTime = [];
+  dates.forEach((d, i) => {
+    const ds = dateStrs[i];
+    const col = wrap.querySelector(`.wt-daycol[data-date="${ds}"]`);
+    const dayTasks = tasks.filter(t => t.date === ds && t.startTime);
+    dayTasks.forEach(t => {
+      const [hh, mm] = t.startTime.split(':').map(Number);
+      const top = (hh * 60 + mm) / 60 * hourH;
+      const durMin = t.minutes || 20;
+      const height = Math.max(slotH - 2, durMin / 60 * hourH);
+      const block = document.createElement('div');
+      block.className = 'wt-block' + (t.done ? ' done' : '');
+      block.style.top = top + 'px';
+      block.style.height = height + 'px';
+      block.style.background = colorFor(t.subject);
+      block.dataset.id = t.id;
+      block.innerHTML = `<span class="tb-time">${t.startTime}</span>${escapeHtml(t.subject)}: ${escapeHtml(t.content)}`;
+      block.addEventListener('click', () => toggleDone(t.id));
+      col.appendChild(block);
+    });
+    tasks.filter(t => t.date === ds && !t.startTime).forEach(t => allNoTime.push(t));
+  });
+
+  const noTimeList = document.getElementById('noTimeList');
+  const noTimeHint = document.getElementById('noTimeHint');
+  if (allNoTime.length) {
+    noTimeHint.style.display = 'block';
+    noTimeList.innerHTML = allNoTime.map(t => `
+      <div class="chip ${t.done ? 'done' : ''}" style="background:${colorFor(t.subject)}" data-id="${t.id}">
+        <span class="subj">${t.date} ${escapeHtml(t.subject)}</span>${escapeHtml(t.content)}
+      </div>`).join('');
+    noTimeList.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => toggleDone(chip.dataset.id));
+    });
+  } else {
+    noTimeHint.style.display = 'none';
+    noTimeList.innerHTML = '';
+  }
+}
+
+function escapeHtml(s) {
+  const div = document.createElement('div');
+  div.textContent = s;
+  return div.innerHTML;
+}
+
+function renderStats() {
+  const dates = getWeekDates(0).map(fmtDate);
+  const weekTasks = tasks.filter(t => dates.includes(t.date));
+  const doneCount = weekTasks.filter(t => t.done).length;
+  const pct = weekTasks.length ? Math.round((doneCount / weekTasks.length) * 100) : 0;
+  document.getElementById('pctText').textContent = pct + '%';
+  const circumference = 138.2;
+  const offset = circumference - (pct / 100) * circumference;
+  document.getElementById('ringProgress').style.strokeDashoffset = offset;
+
+  const upcoming = tasks.filter(t => !t.done && t.date && t.date >= todayStr()).sort((a,b) => a.date.localeCompare(b.date));
+  const nd = document.getElementById('nextDeadline');
+  if (upcoming.length) {
+    const days = Math.ceil((new Date(upcoming[0].date) - new Date(todayStr())) / 86400000);
+    nd.innerHTML = `次の予定<br><span class="days">${days === 0 ? '今日' : 'あと' + days + '日'}</span> ${escapeHtml(upcoming[0].subject)}`;
+  } else {
+    nd.textContent = '';
+  }
+
+  const weekRecords = records.filter(r => dates.includes(r.date));
+  const totalMin = weekRecords.reduce((s, r) => s + (r.minutes || 0), 0);
+  const wat = document.getElementById('weekActualTime');
+  if (totalMin > 0) {
+    const h = Math.floor(totalMin / 60), m = totalMin % 60;
+    wat.innerHTML = `今週の実績<br><span class="days">${h > 0 ? h + '時間' : ''}${m}分</span>`;
+  } else {
+    wat.textContent = '';
+  }
+}
+
+function renderList() {
+  const el = document.getElementById('taskList');
+  let list = tasks.slice().sort((a,b) => (a.date||'9999').localeCompare(b.date||'9999'));
+  if (filter === 'pending') list = list.filter(t => !t.done);
+  if (filter === 'done') list = list.filter(t => t.done);
+
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state">タスクがまだありません。上のフォームから追加してみましょう。</div>`;
+    return;
+  }
+  const today = todayStr();
+  el.innerHTML = list.map(t => {
+    const overdue = !t.done && t.date && t.date < today;
+    return `
+    <div class="task-row ${t.done ? 'done' : ''}" data-id="${t.id}">
+      <div class="check" data-action="toggle">${t.done ? CHECK_SVG : ''}</div>
+      <span class="tag" style="background:${colorFor(t.subject)}">${escapeHtml(t.subject)}</span>
+      <div class="task-content">
+        <div class="txt">${escapeHtml(t.content)}</div>
+        <div class="task-meta">
+          ${t.date ? `<span class="${overdue ? 'overdue' : ''}">${t.date}${overdue ? ' 未実施' : ''}</span>` : ''}
+          ${t.startTime ? `<span>${t.startTime}〜</span>` : ''}
+          ${t.minutes ? `<span>${t.minutes}分</span>` : ''}
+        </div>
+      </div>
+      <a class="gcal-link" href="${gcalUrl(t)}" target="_blank" rel="noopener">📅 追加</a>
+      <button class="del-btn" data-action="edit" title="編集">✎</button>
+      <button class="del-btn" data-action="delete">✕</button>
+    </div>
+  `;
+  }).join('');
+
+  el.querySelectorAll('[data-action="toggle"]').forEach(b => {
+    b.addEventListener('click', () => toggleDone(b.closest('.task-row').dataset.id));
+  });
+  el.querySelectorAll('[data-action="delete"]').forEach(b => {
+    b.addEventListener('click', () => deleteTask(b.closest('.task-row').dataset.id));
+  });
+  el.querySelectorAll('[data-action="edit"]').forEach(b => {
+    b.addEventListener('click', () => startEditTask(b.closest('.task-row').dataset.id));
+  });
+}
+
+function populateSubjectSelects() {
+  const optionsHtml = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+  ['inSubject', 'inBookSubject'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = optionsHtml;
+  });
+}
+
+function renderBookItemHtml(b) {
+  const pct = b.totalPages ? Math.min(100, Math.round((b.currentPage / b.totalPages) * 100)) : 0;
+  const color = colorFor(b.subject || b.name);
+  const est = bookEstimate(b);
+  let estHtml;
+  if (est.status === 'done') {
+    estHtml = `<div class="book-estimate done">読了しました 🎉</div>`;
+  } else if (est.status === 'no-data') {
+    estHtml = `<div class="book-estimate">タスクを完了すると達成予定日が表示されます</div>`;
+  } else {
+    estHtml = `<div class="book-estimate">1日平均 ${est.avgPerDay.toFixed(1)}ページ・達成予定日 <span class="est-date">${fmtJDate(est.estDate)}</span>（あと${est.daysNeeded}日）</div>`;
+  }
+
+  const bookTasks = tasks.filter(t => t.bookId === b.id && t.pageEnd).sort((a, b2) => a.date.localeCompare(b2.date));
+  let schedHtml;
+  if (!bookTasks.length) {
+    schedHtml = `<div class="book-sched-empty">まだ予定がありません（タスク追加時にこの参考書を選ぶと表示されます）</div>`;
+  } else {
+    const rows = bookTasks.map(t => `
+      <div class="book-sched-row ${t.done ? 'done' : ''}">
+        <span class="bs-check">${t.done ? '✅' : '⬜'}</span>
+        <span class="bs-date">${t.date}</span>
+        <span class="bs-pages">p.${t.pageStart}-${t.pageEnd}</span>
+        <span class="bs-content">${escapeHtml(t.content)}</span>
+      </div>`).join('');
+    const chartSvg = buildBookChartSVG(b, bookTasks);
+    schedHtml = `
+      <div class="book-sched-list">${rows}</div>
+      ${chartSvg ? `
+      <div class="book-chart-wrap">${chartSvg}</div>
+      <div class="book-chart-legend">
+        <span><span class="legend-line"></span>予定ページ</span>
+        <span><span class="legend-dot" style="background:${color}"></span>実績ページ</span>
+      </div>` : ''}
+    `;
+  }
+
+  return `
+  <div class="book-item">
+    <div class="book-item-top">
+      <span class="book-dot" style="background:${color}"></span>
+      <span class="book-name">${escapeHtml(b.name)}</span>
+      <span class="book-pages">p.${b.currentPage}/${b.totalPages}（${pct}%）</span>
+      <button class="book-del" data-id="${b.id}">✕</button>
+    </div>
+    <div class="book-bar-track"><div class="book-bar-fill" style="width:${pct}%; background:${color}"></div></div>
+    ${estHtml}
+    <div class="book-schedule">
+      <div class="book-schedule-title">📅 予定（${bookTasks.length}件）</div>
+      ${schedHtml}
+    </div>
+  </div>`;
+}
+
+function renderBooks() {
+  const listEl = document.getElementById('bookList');
+  if (!books.length) {
+    listEl.innerHTML = '';
+  } else {
+    const groups = {};
+    books.forEach(b => {
+      const key = b.subject || 'その他';
+      if (!groups[key]) groups[key] = [];
+      groups[key].push(b);
+    });
+    const order = SUBJECTS.filter(s => groups[s]);
+    Object.keys(groups).forEach(k => { if (!order.includes(k)) order.push(k); });
+
+    listEl.innerHTML = order.map(subject => `
+      <div class="book-group">
+        <div class="book-group-title">${escapeHtml(subject)}</div>
+        ${groups[subject].map(renderBookItemHtml).join('')}
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.book-del').forEach(btn => {
+      btn.addEventListener('click', () => deleteBook(btn.dataset.id));
+    });
+  }
+
+  const sel = document.getElementById('inBookSelect');
+  const prevVal = sel.value;
+  sel.innerHTML = '<option value="">— 選択しない —</option>' +
+    books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}（p.${b.plannedPage}/${b.totalPages}）</option>`).join('');
+  sel.value = books.some(b => b.id === prevVal) ? prevVal : '';
+
+  const recurSel = document.getElementById('inRecurBookSelect');
+  const recurPrevVal = recurSel.value;
+  const recurHint = document.getElementById('recurNoBookHint');
+  const addRecurBtn = document.getElementById('addRecurBtn');
+  if (!books.length) {
+    recurSel.innerHTML = '';
+    recurHint.style.display = 'block';
+    addRecurBtn.disabled = true;
+  } else {
+    recurSel.innerHTML = books.map(b => `<option value="${b.id}">${escapeHtml(b.name)}（p.${b.plannedPage}/${b.totalPages}）</option>`).join('');
+    recurSel.value = books.some(b => b.id === recurPrevVal) ? recurPrevVal : books[0].id;
+    recurHint.style.display = 'none';
+    addRecurBtn.disabled = false;
+  }
+}
+
+function updatePageHint() {
+  const sel = document.getElementById('inBookSelect');
+  const hint = document.getElementById('pageHint');
+  const book = books.find(b => b.id === sel.value);
+  if (!book) { hint.textContent = ''; return; }
+  const remaining = Math.max(0, book.totalPages - book.plannedPage);
+  hint.textContent = `「${book.name}」現在 p.${book.plannedPage} まで予定済み（実際に読了 p.${book.currentPage}）/ 残り ${remaining} ページ`;
+}
+
+async function deleteBook(id) {
+  books = books.filter(b => b.id !== id);
+  renderBooks();
+  await saveBooks();
+}
+
+function renderRecords() {
+  const el = document.getElementById('recordList');
+  if (!records.length) {
+    el.innerHTML = `<div class="empty-state">まだ記録がありません。実際に取り組んだら下のフォームから記録してみましょう。</div>`;
+    return;
+  }
+  const sorted = records.slice().sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.createdAt || 0) - (a.createdAt || 0));
+  el.innerHTML = sorted.map(r => `
+    <div class="record-row" data-id="${r.id}">
+      <span class="rr-date">${r.date}</span>
+      <span class="tag" style="background:${colorFor(r.subject)}">${escapeHtml(r.subject)}</span>
+      <div class="task-content"><div class="txt">${escapeHtml(r.content)}</div></div>
+      ${r.minutes ? `<span class="rr-minutes">${r.minutes}分</span>` : ''}
+      <button class="del-btn" data-action="delete-record">✕</button>
+    </div>
+  `).join('');
+  el.querySelectorAll('[data-action="delete-record"]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.closest('.record-row').dataset.id;
+      records = records.filter(r => r.id !== id);
+      renderRecords();
+      renderStats();
+      await saveRecords();
+    });
+  });
+}
+
+function renderBookOverview() {
+  const card = document.getElementById('bookOverviewCard');
+  const chart = document.getElementById('bookOverviewChart');
+  if (!books.length) {
+    card.style.display = 'none';
+    return;
+  }
+  card.style.display = 'block';
+  const sorted = books.slice().sort((a, b) => (b.currentPage / b.totalPages) - (a.currentPage / a.totalPages));
+  chart.innerHTML = sorted.map(b => {
+    const pct = b.totalPages ? Math.min(100, Math.round((b.currentPage / b.totalPages) * 100)) : 0;
+    const color = colorFor(b.subject || b.name);
+    return `
+    <div class="bo-row">
+      <span class="bo-name">${escapeHtml(b.name)}</span>
+      <div class="bo-track"><div class="bo-fill" style="width:${pct}%; background:${color}"></div></div>
+      <span class="bo-pct">${pct}%</span>
+    </div>`;
+  }).join('');
+}
+
+function render() {
+  renderWeekTimeline();
+  renderStats();
+  renderList();
+  renderBooks();
+  renderBookOverview();
+  renderRecords();
+}
+
+async function toggleDone(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  t.done = !t.done;
+  if (t.bookId) {
+    recomputeBookPages(t.bookId);
+    await saveBooks();
+  }
+
+  if (t.done) {
+    const exists = records.some(r => r.sourceTaskId === t.id);
+    if (!exists) {
+      records.push({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        subject: t.subject,
+        content: t.content,
+        date: t.date,
+        minutes: t.minutes || null,
+        sourceTaskId: t.id,
+        createdAt: Date.now()
+      });
+    }
+  } else {
+    records = records.filter(r => r.sourceTaskId !== t.id);
+  }
+  await saveRecords();
+
+  render();
+  await saveTasks();
+}
+
+async function deleteTask(id) {
+  const t = tasks.find(t => t.id === id);
+  const bookId = t && t.bookId;
+  tasks = tasks.filter(t => t.id !== id);
+  if (bookId) {
+    recomputeBookPages(bookId);
+    await saveBooks();
+  }
+  const hadRecord = records.some(r => r.sourceTaskId === id);
+  if (hadRecord) {
+    records = records.filter(r => r.sourceTaskId !== id);
+    await saveRecords();
+  }
+  render();
+  await saveTasks();
+}
+
+document.getElementById('addBookBtn').addEventListener('click', async () => {
+  const name = document.getElementById('inBookName').value.trim();
+  const subject = document.getElementById('inBookSubject').value.trim();
+  const totalPages = parseInt(document.getElementById('inBookPages').value);
+  if (!name || !totalPages) return;
+
+  books.push({
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    name, subject: subject || name, totalPages, currentPage: 0, plannedPage: 0
+  });
+  document.getElementById('inBookName').value = '';
+  document.getElementById('inBookSubject').value = '';
+  document.getElementById('inBookPages').value = '';
+  render();
+  await saveBooks();
+});
+
+document.getElementById('inBookSelect').addEventListener('change', () => {
+  const sel = document.getElementById('inBookSelect');
+  const book = books.find(b => b.id === sel.value);
+  const contentInput = document.getElementById('inContent');
+  const pagesInput = document.getElementById('inPagesToday');
+  const subjectInput = document.getElementById('inSubject');
+  if (book) {
+    subjectInput.value = book.subject;
+    if (!pagesInput.value) {
+      const remaining = Math.max(1, book.totalPages - book.plannedPage);
+      pagesInput.value = Math.min(remaining, 10);
+    }
+    const start = book.plannedPage + 1;
+    const end = Math.min(book.totalPages, book.plannedPage + parseInt(pagesInput.value || 10));
+    contentInput.value = `${book.name} p.${start}-${end}`;
+  }
+  updatePageHint();
+});
+
+document.getElementById('inPagesToday').addEventListener('input', () => {
+  const sel = document.getElementById('inBookSelect');
+  const book = books.find(b => b.id === sel.value);
+  if (!book) return;
+  const pages = parseInt(document.getElementById('inPagesToday').value) || 0;
+  const start = book.plannedPage + 1;
+  const end = Math.min(book.totalPages, book.plannedPage + pages);
+  document.getElementById('inContent').value = pages ? `${book.name} p.${start}-${end}` : book.name;
+});
+
+function startEditTask(id) {
+  const t = tasks.find(t => t.id === id);
+  if (!t) return;
+  editingTaskId = id;
+  document.getElementById('inSubject').value = t.subject;
+  document.getElementById('inContent').value = t.content;
+  document.getElementById('inDate').value = t.date || '';
+  document.getElementById('inStartTime').value = t.startTime || '';
+  document.getElementById('inMinutes').value = t.minutes || '';
+  document.getElementById('inBookSelect').value = '';
+  document.getElementById('inPagesToday').value = '';
+  document.getElementById('inBookSelect').disabled = true;
+  document.getElementById('inPagesToday').disabled = true;
+  document.getElementById('addBtn').textContent = '✎ 更新';
+  document.getElementById('cancelEditBtn').style.display = 'inline-block';
+  document.getElementById('pageHint').textContent = t.bookId ? '参考書に紐づくタスクのページ範囲はここでは変更できません。' : '';
+  document.querySelector('.add-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function exitEditMode() {
+  editingTaskId = null;
+  document.getElementById('inSubject').selectedIndex = 0;
+  document.getElementById('inContent').value = '';
+  document.getElementById('inDate').value = '';
+  document.getElementById('inStartTime').value = '';
+  document.getElementById('inMinutes').value = '';
+  document.getElementById('inPagesToday').value = '';
+  document.getElementById('inBookSelect').value = '';
+  document.getElementById('inBookSelect').disabled = false;
+  document.getElementById('inPagesToday').disabled = false;
+  document.getElementById('addBtn').textContent = '＋ 追加';
+  document.getElementById('cancelEditBtn').style.display = 'none';
+  document.getElementById('pageHint').textContent = '';
+}
+
+document.getElementById('cancelEditBtn').addEventListener('click', exitEditMode);
+
+document.getElementById('addBtn').addEventListener('click', async () => {
+  const subject = document.getElementById('inSubject').value.trim();
+  const content = document.getElementById('inContent').value.trim();
+  const date = document.getElementById('inDate').value;
+  const startTime = document.getElementById('inStartTime').value;
+  const minutes = document.getElementById('inMinutes').value;
+  if (!subject || !content) return;
+
+  if (editingTaskId) {
+    const t = tasks.find(t => t.id === editingTaskId);
+    if (t) {
+      t.subject = subject;
+      t.content = content;
+      t.date = date || todayStr();
+      t.startTime = startTime || null;
+      t.minutes = minutes ? parseInt(minutes) : null;
+      if (t.bookId) {
+        recomputeBookPages(t.bookId);
+        await saveBooks();
+      }
+      if (t.done) {
+        const rec = records.find(r => r.sourceTaskId === t.id);
+        if (rec) {
+          rec.subject = t.subject;
+          rec.content = t.content;
+          rec.date = t.date;
+          rec.minutes = t.minutes;
+          await saveRecords();
+        }
+      }
+    }
+    exitEditMode();
+    render();
+    await saveTasks();
+    showToast('タスクを更新しました。');
+    return;
+  }
+
+  const bookId = document.getElementById('inBookSelect').value;
+  const pagesToday = parseInt(document.getElementById('inPagesToday').value) || 0;
+
+  const task = {
+    id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+    subject, content, date: date || todayStr(),
+    startTime: startTime || null,
+    minutes: minutes ? parseInt(minutes) : null,
+    done: false
+  };
+
+  const book = books.find(b => b.id === bookId);
+  if (book && pagesToday) {
+    task.bookId = book.id;
+    task.pageStart = book.plannedPage + 1;
+    task.pageEnd = Math.min(book.totalPages, book.plannedPage + pagesToday);
+    tasks.push(task);
+    recomputeBookPages(book.id);
+    await saveBooks();
+  } else {
+    tasks.push(task);
+  }
+  document.getElementById('inSubject').selectedIndex = 0;
+  document.getElementById('inContent').value = '';
+  document.getElementById('inDate').value = '';
+  document.getElementById('inStartTime').value = '';
+  document.getElementById('inMinutes').value = '';
+  document.getElementById('inPagesToday').value = '';
+  document.getElementById('inBookSelect').value = '';
+  document.getElementById('pageHint').textContent = '';
+  render();
+  await saveTasks();
+});
+
+
+document.getElementById('exportIcsBtn').addEventListener('click', () => {
+  const pending = tasks.filter(t => !t.done);
+  if (!pending.length) return;
+  const ics = buildICS(pending);
+  const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'study-plan.ics';
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+document.getElementById('exportDataBtn').addEventListener('click', () => {
+  const payload = {
+    type: 'study-planner-backup',
+    exportedAt: new Date().toISOString(),
+    tasks, books, records
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const dateStr = todayStr();
+  a.href = url;
+  a.download = `study-plan-data-${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('データを書き出しました。Googleドライブにアップロードして保存できます。');
+});
+
+document.getElementById('importDataBtn').addEventListener('click', () => {
+  document.getElementById('importFileInput').click();
+});
+
+document.getElementById('importFileInput').addEventListener('change', async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file) return;
+  try {
+    const text = await file.text();
+    const data = JSON.parse(text);
+    if (!data || !Array.isArray(data.tasks) || !Array.isArray(data.books)) {
+      showToast('このファイルは読み込めませんでした（形式が違います）。');
+      return;
+    }
+    const recCount = Array.isArray(data.records) ? data.records.length : 0;
+    const ok = confirm(`現在のデータを、読み込んだファイル（タスク${data.tasks.length}件・参考書${data.books.length}件・記録${recCount}件）で上書きします。よろしいですか？`);
+    if (!ok) return;
+    tasks = data.tasks;
+    books = data.books;
+    records = Array.isArray(data.records) ? data.records : [];
+    books.forEach(b => {
+      if (b.plannedPage === undefined) b.plannedPage = b.currentPage || 0;
+    });
+    render();
+    await saveTasks();
+    await saveBooks();
+    await saveRecords();
+    showToast('データを読み込みました。');
+  } catch (err) {
+    showToast('ファイルの読み込みに失敗しました。');
+  }
+});
+
+document.getElementById('prevWeek').addEventListener('click', () => { weekOffset--; renderWeekTimeline(); });
+document.getElementById('nextWeek').addEventListener('click', () => { weekOffset++; renderWeekTimeline(); });
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    filter = btn.dataset.f;
+    renderList();
+  });
+});
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.page).classList.add('active');
+  });
+});
+
+document.getElementById('restoreSnapshotBtn').addEventListener('click', () => {
+  const d = document.getElementById('snapshotSelect').value;
+  if (d) restoreSnapshot(d);
+});
+
+document.querySelectorAll('#weekdayPicker .wd-chip input').forEach(cb => {
+  cb.addEventListener('change', () => {
+    cb.closest('.wd-chip').classList.toggle('active', cb.checked);
+  });
+});
+
+document.getElementById('addRecurBtn').addEventListener('click', async () => {
+  const bookId = document.getElementById('inRecurBookSelect').value;
+  const pagesPer = parseInt(document.getElementById('inRecurPages').value) || 0;
+  const time = document.getElementById('inRecurTime').value;
+  const minutes = parseInt(document.getElementById('inRecurMinutes').value) || null;
+  const startDate = document.getElementById('inRecurStart').value;
+  const endDate = document.getElementById('inRecurEnd').value;
+  const selectedDows = [...document.querySelectorAll('#weekdayPicker input:checked')].map(cb => parseInt(cb.value));
+
+  const book = books.find(b => b.id === bookId);
+  if (!book) {
+    showToast('参考書を選択してください（先に「📚 参考書」タブで登録が必要です）。');
+    return;
+  }
+  if (!pagesPer || !startDate || !endDate || !selectedDows.length) {
+    showToast('ページ数・曜日・期間（開始日と終了日）を入力してください。');
+    return;
+  }
+  if (startDate > endDate) {
+    showToast('終了日は開始日より後にしてください。');
+    return;
+  }
+
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  let created = 0;
+  let skippedFull = false;
+  for (let d = new Date(start); d <= end; d.setDate(d.getDate() + 1)) {
+    if (!selectedDows.includes(d.getDay())) continue;
+    if (book.plannedPage >= book.totalPages) { skippedFull = true; break; }
+    const pageStart = book.plannedPage + 1;
+    const pageEnd = Math.min(book.totalPages, book.plannedPage + pagesPer);
+    tasks.push({
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) + created,
+      subject: book.subject,
+      content: `${book.name} p.${pageStart}-${pageEnd}`,
+      date: fmtDate(d),
+      startTime: time || null,
+      minutes,
+      done: false,
+      bookId: book.id,
+      pageStart, pageEnd
+    });
+    book.plannedPage = pageEnd;
+    created++;
+  }
+
+  if (created === 0) {
+    showToast(skippedFull ? 'この参考書はすでに全ページ分の予定が登録済みです。' : '指定した期間内に該当する曜日がありませんでした。');
+    return;
+  }
+
+  recomputeBookPages(book.id);
+  await saveBooks();
+
+  document.getElementById('inRecurPages').value = '';
+  document.getElementById('inRecurStart').value = '';
+  document.getElementById('inRecurEnd').value = '';
+  document.querySelectorAll('#weekdayPicker .wd-chip').forEach(chip => {
+    chip.classList.remove('active');
+    chip.querySelector('input').checked = false;
+  });
+
+  render();
+  await saveTasks();
+  showToast(`${created}件のタスクを一括登録しました。${skippedFull ? '（総ページ数に達したため途中で打ち切りました）' : ''}`);
+});
+
+document.getElementById('cloudToggleBtn').addEventListener('click', () => {
+  const panel = document.getElementById('cloudPanel');
+  panel.style.display = panel.style.display === 'none' ? 'flex' : 'none';
+});
+
+document.getElementById('cloudSaveBtn').addEventListener('click', async () => {
+  await setCloudConfig(getCloudInputs());
+  showToast('クラウド設定を保存しました。');
+});
+
+document.getElementById('cloudUploadBtn').addEventListener('click', cloudUpload);
+document.getElementById('cloudDownloadBtn').addEventListener('click', cloudDownload);
+
+populateSubjectSelects();
+initCloudPanel();
+loadTasks();
+</script>
+</body>
+</html>
