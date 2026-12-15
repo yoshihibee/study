@@ -3225,7 +3225,7 @@
 
       // Firebase cloud sync (localStorage remains the primary offline cache)
       const firebaseConfig = {
-        apiKey: "AIzaSyDBL_3sG8XYi47ovMyGE0MFozUIWa4QkHY",
+        apiKey: "AIzaSyDBL_3sG8XYi47ovMyGE0MFUIWa4QkHY",
         authDomain: "stady-60958.firebaseapp.com",
         projectId: "stady-60958",
         storageBucket: "stady-60958.firebasestorage.app",
@@ -3309,7 +3309,9 @@
           setCloudStatus('同期中：' + (user.displayName || user.email || 'Googleアカウント'));
         } catch (e) {
           console.error('Firestore同期エラー:', e);
-          setCloudStatus('同期エラー：Firestoreルール等を確認');
+          const code = e && e.code ? e.code : 'unknown';
+          const detail = e && e.message ? e.message : '詳細不明';
+          setCloudStatus('同期エラー (' + code + ')：' + detail);
         }
       }
       function queueCloudSave() {
