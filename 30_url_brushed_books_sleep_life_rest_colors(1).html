@@ -1,0 +1,3326 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>週間30分スケジュール管理（スタディサプリ風・自動保存＆URL同期）</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%234f46e5%22/%3E%3Cpath d=%22M14 17c8-3 14-1 18 3v29c-5-4-11-6-18-3zM50 17c-8-3-14-1-18 3v29c5-4 11-6 18-3z%22 fill=%22white%22 stroke=%22white%22 stroke-width=%222%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M21 25h6M21 32h6M37 25h6M37 32h6%22 stroke=%22%234f46e5%22 stroke-width=%222.5%22 stroke-linecap=%22round%22/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans JP', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+    }
+    .cal-scroll::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    .cal-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.45);
+      border-radius: 9999px;
+    }
+    .cal-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .slot-drop-hover {
+      background-color: rgba(79, 70, 229, 0.18) !important;
+      outline: 2px dashed #4f46e5;
+      outline-offset: -2px;
+    }
+    .touch-dragging-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      opacity: 0.92;
+      transform: scale(1.03);
+      box-shadow: 0 12px 28px -6px rgba(15, 23, 42, 0.35);
+    }
+    :root { color-scheme: light; }
+    html { scroll-behavior: smooth; }
+    body { background-image: radial-gradient(ellipse at 10% 0%, rgba(99,102,241,.055), transparent 34%), radial-gradient(ellipse at 90% 8%, rgba(14,165,233,.045), transparent 30%); }
+    button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(99,102,241,.45); outline-offset: 2px; }
+    body:not(.show-schedule-page) .page-schedule-only, body:not(.show-schedule-page) [data-schedule-control="1"] { display: none !important; }
+    /* Respect the HTML hidden attribute even when Tailwind display utilities (e.g. .flex) are present. */
+    [hidden] { display: none !important; }
+    .panel-modern { border-radius: 1.1rem; box-shadow: 0 8px 28px -22px rgba(15,23,42,.38); }
+    #calendarScrollArea { height: min(72vh, 900px); max-height: none; min-height: 480px; overscroll-behavior: contain; }
+    #calendarGridBody > div:first-child { position: sticky; left: 0; z-index: 12; background: rgb(248 250 252); box-shadow: 3px 0 6px -5px rgba(15,23,42,.55); }
+    .dark #calendarGridBody > div:first-child { background: rgb(15 23 42); }
+    #calendarHeaderRow { flex-shrink: 0; }
+    #appPaletteArea.palette-collapsed { display: none !important; }
+    .calendar-jump-btn { min-height: 30px; padding: 4px 9px; border: 1px solid rgb(226 232 240); border-radius: 9px; font-size: 11px; font-weight: 650; background: white; color: rgb(71 85 105); }
+    .dark .calendar-jump-btn { background: rgb(30 41 59); color: rgb(203 213 225); border-color: rgb(51 65 85); }
+    .calendar-jump-btn:hover { border-color: rgb(129 140 248); color: rgb(79 70 229); }
+    /* Calendar-style interaction polish */
+    #calendarHeaderRow { position: sticky; top: 0; z-index: 25; }
+    #calendarGridBody [data-drop-slot] { position: relative; transition: background-color .08s ease; }
+    #calendarGridBody [data-drop-slot]:hover { background: rgba(99,102,241,.075); }
+    #calendarGridBody [data-drop-slot]:focus-visible { outline: 2px solid rgb(99 102 241); outline-offset: -2px; }
+    .calendar-range-preview { position:absolute; left:3px; right:3px; z-index:18; border:2px solid rgb(79 70 229); background:rgba(99,102,241,.20); border-radius:9px; pointer-events:none; }
+    .calendar-range-preview span { display:block; padding:3px 6px; color:rgb(67 56 202); font-size:10px; font-weight:800; }
+    .dark .calendar-range-preview span { color:rgb(224 231 255); }
+    .calendar-event-card { border-radius:9px; }
+    #calendarHeaderRow > div:not(:first-child) { box-shadow: inset 1px 0 rgba(148,163,184,.10); }
+    @media (max-width:640px) { .calendar-range-preview span { font-size:9px; } }
+    @media (max-width: 640px) {
+      #app header { position: relative; }
+      #calendarScrollArea { height: 68vh; max-height: none; min-height: 420px; }
+      #calendarHeaderRow, #calendarGridBody { min-width: 720px; }
+      #draggablePaletteList { grid-template-columns: repeat(2,minmax(0,1fr)); }
+      #dashboardGrid { grid-template-columns: minmax(0,1fr); }
+      .mobile-action { min-height: 42px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen antialiased selection:bg-indigo-600 selection:text-white">
+  <div id="app" class="min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+      <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <!-- Left: Brand + Live Clock + Week Navigation -->
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div class="flex items-center gap-2">
+            <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow-xs">
+              30m
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight leading-tight">
+                  学習プランナー
+                </h1>
+                <span id="autoSaveBadge" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                  自動保存ON
+                </span>
+              </div>
+              <!-- Real-Time Clock & Scroll to Current Time -->
+              <div class="flex items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 tabular-nums mt-0.5">
+                <span class="inline-block w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                <span id="liveClockDisplay" class="font-semibold">読み込み中...</span>
+                <button
+                  id="scrollToNowBtn"
+                  type="button"
+                  class="page-schedule-only ml-1 px-1.5 py-0.5 rounded-md bg-rose-50 dark:bg-rose-950/70 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 font-semibold hover:bg-rose-100 transition text-[10px]"
+                >
+                  現在時刻へ移動
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Week Navigation -->
+          <div class="page-schedule-only flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button
+              id="thisWeekBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 shadow-2xs hover:bg-slate-50 transition"
+            >
+              今週
+            </button>
+            <button
+              id="prevWeekBtn"
+              type="button"
+              aria-label="前の週"
+              class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-700 transition font-bold text-sm"
+            >
+              ‹
+            </button>
+            <button
+              id="nextWeekBtn"
+              type="button"
+              aria-label="次の週"
+              class="w-7 h-7 rounded-lg flex items-center justify-center text-slate-700 dark:text-slate-200 hover:bg-white/70 dark:hover:bg-slate-700 transition font-bold text-sm"
+            >
+              ›
+            </button>
+          </div>
+
+          <span id="weekRangeTitle" class="page-schedule-only text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 tabular-nums">
+            2026年12月
+          </span>
+        </div>
+
+        <!-- Right: Add Controls, Span Switcher, Share URL, Import/Backup, Theme -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 w-full xl:w-auto justify-between xl:justify-end">
+          <button
+            id="openAddTaskBtn" data-schedule-control="1"
+            type="button"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-2xs transition flex items-center gap-1"
+          >
+            <span>＋ タスク追加</span>
+          </button>
+
+          <button id="undoActionBtn" data-schedule-control="1" type="button" disabled aria-label="直前の操作を元に戻す" class="mobile-action px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-100 transition">↶ 元に戻す</button>
+          <button id="quickAdd30mBtn" data-schedule-control="1"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 transition"
+          >
+            ＋30分枠を追加
+          </button>
+
+          <!-- Span Switcher (7 / 3 / 1) -->
+          <div class="page-schedule-only flex items-center bg-slate-100 dark:bg-slate-800 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+            <button data-span="7" type="button" class="span-btn px-2 py-1 rounded-lg text-xs font-semibold transition">
+              週表示
+            </button>
+            <button data-span="3" type="button" class="span-btn px-2 py-1 rounded-lg text-xs font-semibold transition">
+              3日
+            </button>
+            <button data-span="1" type="button" class="span-btn px-2 py-1 rounded-lg text-xs font-semibold transition">
+              1日
+            </button>
+          </div>
+
+          <!-- Shareable #sync= URL Copy -->
+          <button
+            id="copySyncUrlBtn" data-schedule-control="1"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 transition"
+          >
+            共有URLコピー
+          </button>
+
+          <!-- Calendar Import Modal Trigger -->
+          <button
+            id="openImportModalBtn" data-schedule-control="1"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-sky-50 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 hover:bg-sky-100 transition"
+          >
+            ICS/CSV/JSON取込
+          </button>
+
+          <!-- JSON Export / Import -->
+          <button
+            id="exportJsonBtn" data-schedule-control="1"
+            type="button"
+            class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+          >
+            JSON保存
+          </button>
+          <label
+            for="importJsonInput"
+            data-schedule-control="1"
+            class="cursor-pointer px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 transition"
+          >
+            読込
+          </label>
+          <input id="importJsonInput" type="file" accept="application/json" class="hidden" />
+
+          <button
+            id="themeToggleBtn"
+            type="button"
+            aria-label="ダークモード切替"
+            class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-200/70 dark:hover:bg-slate-700 transition text-sm"
+          >
+            <span id="themeIcon">🌙</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Rhythm Presets & One-Click Auto Gap Adjustment Bar -->
+      <div class="page-schedule-only border-t border-slate-100 dark:border-slate-800/80 bg-indigo-50/40 dark:bg-slate-900/90">
+        <div class="max-w-[1720px] mx-auto px-3 sm:px-5 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="font-bold text-slate-700 dark:text-slate-200">生活・学習リズム:</span>
+            <select
+              id="rhythmPresetSelect"
+              aria-label="生活・学習リズムプリセット"
+              class="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-800 dark:text-slate-100 focus:outline-none"
+            >
+              <option value="weekday_0530_25_5">平日 05:30開始（25+5／4ポモ毎10分休）</option>
+              <option value="studysapuri_55_5">スタサプ 55分＋5分（数・英外）</option>
+              <option value="weekday_10h_20pomo">平日 10時間枠（20ポモ・夜自由優先）</option>
+              <option value="sat_kendo_1515">土曜 剣道日（15:15〜17:45・7h目安）</option>
+              <option value="weekend_morn_eve">土日 朝1h＋夜1h（自由・休息優先）</option>
+            </select>
+            <button id="saveRhythmBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 border border-indigo-200 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 font-semibold">＋ リズムを保存</button>
+            <button
+              id="applyRhythmBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold transition"
+            >
+              表示日に適用
+            </button>
+            <button
+              id="autoAdjustGapsBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-bold hover:bg-amber-200/80 transition"
+            >
+              ⚡ 隙間に自動調整
+            </button>
+            <button
+              id="resetWeekBtn"
+              type="button"
+              class="px-2.5 py-1 rounded-lg bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold hover:bg-slate-100 transition"
+            >
+              初期リズム復元
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="allDayNoteBanner" class="text-slate-600 dark:text-slate-300 font-medium truncate">
+              終日メモ: プライムサブスク
+            </span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Overview / Weekly schedule page navigation -->
+    <nav class="max-w-[1720px] w-full mx-auto px-3 sm:px-5 pt-2 flex gap-2" aria-label="ページ切替">
+      <button id="showOverviewPageBtn" type="button" class="page-switch-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">概要・分析</button>
+      <button id="showSchedulePageBtn" type="button" class="page-switch-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">週間スケジュール</button>
+      <button id="showBooksPageBtn" type="button" class="page-switch-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">参考書の管理</button>
+      <button id="showRhythmsPageBtn" type="button" class="page-switch-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">生活・学習リズムの管理</button>
+    </nav>
+
+    <!-- Toast Notification Box -->
+    <div id="toastBox" class="hidden fixed bottom-4 right-4 z-50 max-w-sm rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white px-4 py-2.5 text-xs sm:text-sm font-medium shadow-xl">
+      <span id="toastText"></span>
+    </div>
+
+    <div id="overviewPage">
+    <!-- Summary & 25+5 Pomodoro Timer Strip -->
+    <section class="max-w-[1720px] w-full mx-auto px-3 sm:px-5 pt-3">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3">
+        <!-- 4 Summary Cards -->
+        <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 shadow-2xs">
+            <div class="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400">表示期間の学習時間</div>
+            <div id="statStudyHours" class="text-lg sm:text-xl font-bold mt-0.5 tabular-nums">0.0h</div>
+            <div id="statStudySub" class="text-[11px] text-slate-400">30分枠換算</div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 shadow-2xs">
+            <div class="text-[11px] font-semibold text-violet-600 dark:text-violet-400">ポモドーロ合計</div>
+            <div id="statPomoTotal" class="text-lg sm:text-xl font-bold mt-0.5 tabular-nums">0 回</div>
+            <div id="statCompletedSlots" class="text-[11px] text-slate-400">完了 0 枠</div>
+          </div>
+
+          <!-- Daily Sleep Duration Auto-Calculation Card -->
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 shadow-2xs">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[11px] font-semibold text-sky-600 dark:text-sky-400">睡眠時間（自動判定）</span>
+              <span id="statSleepBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
+                十分
+              </span>
+            </div>
+            <div id="statSleepAvg" class="text-lg sm:text-xl font-bold mt-0.5 tabular-nums">7.5h</div>
+            <div id="statSleepSub" class="text-[10px] text-slate-500 dark:text-slate-400 truncate">前日の夜〜当日の朝で集計（目標 7.5h）</div>
+          </div>
+
+          <div class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-3.5 py-2.5 shadow-2xs">
+            <div class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">食事・休憩・自由</div>
+            <div id="statRestHours" class="text-lg sm:text-xl font-bold mt-0.5 tabular-nums">0.0h</div>
+            <div id="statEventHours" class="text-[11px] text-slate-400">剣道・予定 0.0h</div>
+          </div>
+        </div>
+
+        <!-- 25m / 5m Pomodoro Timer -->
+        <div id="pomodoroPanel" class="lg:col-span-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-2.5 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div>
+              <span id="pomoModeBadge" class="inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300">
+                集中 25分
+              </span>
+              <div id="pomoClock" class="text-2xl sm:text-3xl font-bold tabular-nums tracking-wider mt-0.5">
+                25:00
+              </div>
+            </div>
+            <div class="text-xs text-slate-500 dark:text-slate-400 border-l border-slate-200 dark:border-slate-800 pl-3">
+              <div>達成ポモドーロ</div>
+              <div id="pomoDoneCount" class="text-sm font-bold text-indigo-600 dark:text-indigo-400">0 回</div>
+              <div class="text-[10px]">25分勉強＋5分休憩</div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="pomoToggleBtn" type="button" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold shadow-2xs transition">
+              開始
+            </button>
+            <button id="pomoPhaseBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              25/5切替
+            </button>
+            <button id="pomoResetBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+              リセット
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Learning dashboard / goals / analytics -->
+    <section class="max-w-[1720px] w-full mx-auto px-3 sm:px-5 pt-1">
+      <div id="dashboardGrid" class="grid grid-cols-1 xl:grid-cols-12 gap-3">
+        <section class="xl:col-span-7 panel-modern bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div><div class="text-[10px] uppercase tracking-[.16em] font-bold text-indigo-500">Learning dashboard</div><h2 class="font-bold text-sm mt-0.5">学習ダッシュボード</h2></div>
+            <span id="dashboardPeriod" class="text-[11px] text-slate-500 dark:text-slate-400">表示週</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <div class="rounded-xl bg-indigo-50 dark:bg-indigo-950/50 p-3"><div class="text-[10px] text-indigo-700 dark:text-indigo-300">予定学習時間</div><div id="dashPlanned" class="text-xl font-bold tabular-nums">0.0h</div></div>
+            <div class="rounded-xl bg-emerald-50 dark:bg-emerald-950/40 p-3"><div class="text-[10px] text-emerald-700 dark:text-emerald-300">完了した学習</div><div id="dashCompleted" class="text-xl font-bold tabular-nums">0.0h</div></div>
+            <div class="rounded-xl bg-sky-50 dark:bg-sky-950/40 p-3"><div class="text-[10px] text-sky-700 dark:text-sky-300">完了率</div><div id="dashRate" class="text-xl font-bold tabular-nums">0%</div></div>
+            <div class="rounded-xl bg-violet-50 dark:bg-violet-950/40 p-3"><div class="text-[10px] text-violet-700 dark:text-violet-300">学習科目数</div><div id="dashSubjects" class="text-xl font-bold tabular-nums">0</div></div>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-xs mb-1.5"><span class="font-semibold">週間学習目標</span><span id="goalProgressLabel" class="tabular-nums text-slate-500">0 / 20h</span></div>
+            <div class="h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div id="goalProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500" style="width:0%"></div></div>
+            <div class="flex flex-wrap items-center gap-2 mt-2"><label for="weeklyGoalInput" class="text-[11px] text-slate-500">目標（時間/週）</label><input id="weeklyGoalInput" type="number" min="1" max="168" step="1" class="w-20 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-2 py-1 text-xs" value="20"><button id="saveGoalBtn" type="button" class="mobile-action rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 text-xs font-semibold">目標を保存</button><span id="goalSaveHint" class="text-[10px] text-slate-400">週ごとの学習目標</span></div>
+          </div>
+        </section>
+        <section class="xl:col-span-5 panel-modern bg-white/90 dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2"><div><div class="text-[10px] uppercase tracking-[.16em] font-bold text-cyan-600">Study analytics</div><h2 class="font-bold text-sm mt-0.5">科目別・月別分析</h2></div><span id="monthlyTotal" class="text-xs font-bold text-slate-500">今月 0.0h</span></div>
+          <div id="subjectAnalytics" class="space-y-2"><div class="text-xs text-slate-400">学習予定を追加すると科目別の集計が表示されます。</div></div>
+          <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2"><span class="text-[10px] text-slate-500">月別：完了枠を含む保存済み予定から集計</span><span id="analyticsMonthLabel" class="text-[10px] font-semibold text-slate-500"></span></div>
+        </section>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2 px-1">
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">変更は自動保存されます。念のため定期バックアップも端末内に保持します。</div>
+        <div class="flex items-center gap-2"><span id="backupStatus" class="text-[10px] text-slate-500">自動バックアップ準備中</span><button id="downloadBackupBtn" type="button" class="mobile-action text-[11px] font-semibold px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50">バックアップを書き出す</button></div>
+      </div>
+    </section>
+
+    </div><!-- /overviewPage -->
+
+    <section id="booksPage" hidden class="max-w-[1720px] w-full mx-auto px-3 sm:px-5 py-4">
+      <div class="panel-modern bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><div class="text-[10px] uppercase tracking-[.16em] font-bold text-indigo-500">Book library</div><h2 class="text-base font-bold">参考書・教材の管理</h2><p class="text-xs text-slate-500 mt-1">教科ごとの色分けを維持したまま、教材の追加・削除を行えます。</p></div><button id="addBookBtn" type="button" class="rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-2 text-xs font-bold">＋ 参考書を追加</button></div>
+        <div class="mb-4 rounded-xl border border-indigo-200 dark:border-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/30 p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2"><div><h3 class="text-sm font-bold">目次をGeminiで整理して取り込む</h3><p class="text-[11px] text-slate-600 dark:text-slate-300">目次写真をGeminiに読み取らせ、章・節の一覧をここに貼り付けて登録できます。</p></div><button id="toggleTocImportBtn" type="button" class="rounded-lg bg-indigo-600 text-white px-3 py-2 text-xs font-bold">＋ 目次を取り込む</button></div>
+          <div id="tocImportPanel" class="hidden space-y-2 pt-2 border-t border-indigo-200 dark:border-indigo-900">
+            <div class="text-[11px] text-slate-600 dark:text-slate-300">① Geminiに目次写真を添付し、下の指示文で章・節を整理　②結果をコピー　③ここに貼り付けて登録</div>
+            <div class="flex flex-wrap gap-2"><button id="copyGeminiPromptBtn" type="button" class="rounded-lg border border-indigo-300 dark:border-indigo-700 px-3 py-1.5 text-xs font-semibold">Gemini用指示文をコピー</button><span id="geminiPromptCopyStatus" class="text-[10px] text-slate-500 self-center" aria-live="polite"></span></div>
+            <label class="block text-xs font-semibold" for="tocImportBookSelect">登録する参考書</label><select id="tocImportBookSelect" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs"></select>
+            <label class="block text-xs font-semibold" for="tocImportText">Geminiの回答（章・節を1行ずつ）</label><textarea id="tocImportText" rows="7" placeholder="第1章　…
+1-1 …
+1-2 …
+第2章　…" class="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs"></textarea>
+            <div class="flex flex-wrap justify-end gap-2"><button id="cancelTocImportBtn" type="button" class="rounded-lg px-3 py-2 text-xs">閉じる</button><button id="saveTocImportBtn" type="button" class="rounded-lg bg-indigo-600 text-white px-3 py-2 text-xs font-bold">目次を登録・更新</button></div>
+            <p class="text-[10px] text-slate-500">※登録済みの目次は置き換えます。完了状況も初期化されるため、更新前に確認してください。</p>
+          </div>
+        </div>
+        <div id="booksManagePanel" class="space-y-1" role="tabpanel"><div id="booksManageList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[65vh] overflow-y-auto"></div></div>
+        <div id="customItemEditor" class="hidden mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 space-y-2"><div id="customItemEditorTitle" class="text-xs font-bold">追加</div><input id="customItemName" type="text" maxlength="60" placeholder="参考書名" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs"><select id="customBookSubject" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs"><option>数学</option><option>英語</option><option>国語</option><option>理科</option><option>地理</option><option>政治・経済</option><option>情報Ⅰ</option><option>その他</option></select><div class="flex justify-end gap-2"><button id="cancelCustomItemBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs">キャンセル</button><button id="saveCustomItemBtn" type="button" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white">保存</button></div></div>
+      </div>
+    </section>
+
+    <section id="rhythmsPage" hidden class="max-w-[1720px] w-full mx-auto px-3 sm:px-5 py-4">
+      <div class="panel-modern bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><div><div class="text-[10px] uppercase tracking-[.16em] font-bold text-emerald-600">Saved routines</div><h2 class="text-base font-bold">生活・学習リズムの管理</h2><p class="text-xs text-slate-500 mt-1">保存済みのリズムを一覧で確認し、選択・削除できます。週間スケジュールの予定を新しいリズムとして保存することもできます。</p></div><button id="saveCurrentRhythmBtn" type="button" class="rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 text-xs font-bold">＋ 今の予定をリズム保存</button></div>
+        <div id="rhythmsManagePanel" class="space-y-1" role="tabpanel"><div id="rhythmsManageList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-[65vh] overflow-y-auto"></div></div>
+        <div id="customItemEditorRhythm" class="hidden mt-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-3 space-y-2"><div class="text-xs font-bold">生活・学習リズムを保存</div><input id="customRhythmName" type="text" maxlength="60" placeholder="リズム名" class="w-full rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 px-2.5 py-2 text-xs"><div class="flex justify-end gap-2"><button id="cancelCustomRhythmBtn" type="button" class="rounded-lg px-3 py-1.5 text-xs">キャンセル</button><button id="saveCustomRhythmBtn" type="button" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white">保存</button></div></div>
+      </div>
+    </section>
+
+    <!-- Main Content: Drag Palette + Google Calendar Weekly Grid -->
+    <main id="schedulePage" hidden class="flex-1 max-w-[1720px] w-full mx-auto px-3 sm:px-5 py-3 flex flex-col lg:flex-row gap-3">
+      <!-- Palette Sidebar -->
+      <aside id="appPaletteArea" class="lg:w-64 shrink-0 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-3 shadow-2xs flex flex-col justify-between">
+        <div>
+          <div id="returnTaskDropZone" class="mb-3 rounded-xl border-2 border-dashed border-rose-300 dark:border-rose-800 bg-rose-50/70 dark:bg-rose-950/25 px-3 py-3 text-center text-xs font-semibold text-rose-700 dark:text-rose-300 transition" aria-label="ここにドラッグして予定を空き枠に戻す">
+            <button id="returnModeBtn" type="button" class="w-full font-bold">↩ 予定を戻す（ワンタップ）</button>
+            <div class="mt-1 text-[10px] font-normal opacity-80">ドラッグは配置エリア内のどこでもOK。ワンタップ後は週間表の予定をタップして戻せます。</div>
+          </div>
+          <div class="flex items-center justify-between mb-1.5">
+            <h2 class="text-xs font-bold text-slate-700 dark:text-slate-200">
+              ワンタップ＆ドラッグ配置
+            </h2>
+            <span class="text-[10px] text-slate-400">PC・スマホ</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-2.5 leading-relaxed">
+            プリセットや科目を右の30分枠へドラッグして配置できます。タップすると追加画面を開き、変更は即座に自動保存＋URL同期されます。
+          </p>
+
+          <div id="draggablePaletteList" class="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-2 gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+          <div class="mt-3 text-[10px] text-slate-500 dark:text-slate-400">教材・リズムの登録内容は上部の専用管理タブから編集できます。</div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1 text-[10px] text-slate-500 dark:text-slate-400">
+          <div class="font-semibold text-slate-700 dark:text-slate-200">睡眠時間の自動判定</div>
+          <div>・7.0h以上（14枠以上）：<span class="text-emerald-600 dark:text-emerald-400 font-bold">十分</span></div>
+          <div>・6.0〜6.9h（12〜13枠）：<span class="text-amber-600 dark:text-amber-400 font-bold">やや短め</span></div>
+          <div>・6.0h未満（11枠以下）：<span class="text-rose-600 dark:text-rose-400 font-bold">睡眠不足</span></div>
+        </div>
+      </aside>
+
+      <!-- Google Calendar Weekly Grid -->
+      <div class="flex-1 panel-modern bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col overflow-hidden min-h-[560px]">
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="text-xs font-bold">表示設定</div>
+            <button id="togglePaletteBtn" type="button" class="calendar-jump-btn" aria-expanded="true">教材欄を隠す</button>
+            <span class="hidden sm:inline text-[10px] text-slate-400">時間へ移動</span>
+            <button type="button" class="calendar-jump-btn" data-jump-hour="6">朝 6:00</button>
+            <button type="button" class="calendar-jump-btn" data-jump-hour="12">昼 12:00</button>
+            <button type="button" class="calendar-jump-btn" data-jump-hour="18">夕方 18:00</button>
+          </div>
+          <div class="flex items-center gap-2"><label for="slotHeightRange" class="text-[11px] font-semibold">30分枠の高さ</label><input id="slotHeightRange" type="range" min="20" max="56" step="2" value="28" class="w-24 sm:w-36 accent-indigo-600" aria-label="30分枠の高さ"><span id="slotHeightValue" class="text-xs tabular-nums font-semibold text-slate-500">28px</span><button id="slotHeightResetBtn" type="button" class="text-[10px] px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700">標準</button></div>
+        </div>
+        <!-- Sticky Day Header Row -->
+        <div id="calendarHeaderRow" class="grid border-b border-slate-200 dark:border-slate-800 bg-slate-50/90 dark:bg-slate-900 sticky top-0 z-20">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Scrollable 48-Slot (00:00-24:00) Time Grid -->
+        <div id="calendarScrollArea" class="cal-scroll relative flex-1 overflow-auto min-h-[480px]">
+          <div id="calendarGridBody" class="relative grid">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Add Task / +30m Block Modal -->
+    <div id="addTaskModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">スケジュール新規作成</div>
+            <h2 class="text-base font-bold mt-0.5">タスク／30分ブロック追加</h2>
+          </div>
+          <button
+            id="closeAddTaskModalBtn"
+            type="button"
+            aria-label="閉じる"
+            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form id="addTaskForm" class="mt-4 space-y-3.5">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label for="addTaskDaySelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                曜日・日付
+              </label>
+              <select
+                id="addTaskDaySelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></select>
+            </div>
+
+            <div>
+              <label for="addTaskStartSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                開始時刻（30分刻み）
+              </label>
+              <select
+                id="addTaskStartSelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></select>
+            </div>
+
+            <div>
+              <label for="addTaskCountSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                枠数（1枠=30分）
+              </label>
+              <select
+                id="addTaskCountSelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              >
+                <option value="1">1枠（30分）</option>
+                <option value="2">2枠（1時間／2ポモ）</option>
+                <option value="3">3枠（1.5時間）</option>
+                <option value="4">4枠（2時間／4ポモ）</option>
+                <option value="6">6枠（3時間）</option>
+                <option value="14">14枠（7時間・睡眠目安）</option>
+                <option value="15">15枠（7.5時間・睡眠目安）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="addTaskPresetSelect" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                プリセット種類
+              </label>
+              <select
+                id="addTaskPresetSelect"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              ></select>
+            </div>
+
+            <div>
+              <label for="addTaskSubjectInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                科目・タグ
+              </label>
+              <input
+                id="addTaskSubjectInput"
+                type="text"
+                placeholder="例: 数学I・A基礎問、通信制レポート"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="addTaskTitleInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              タスク名・予定タイトル
+            </label>
+            <input
+              id="addTaskTitleInput"
+              type="text"
+              required
+              placeholder="例: 基礎問題精講 例題1〜6、睡眠、剣道"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div>
+            <label for="addTaskNoteInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              メモ・参考書範囲・休憩ルール
+            </label>
+            <textarea
+              id="addTaskNoteInput"
+              rows="2"
+              placeholder="例: 25分勉強＋5分休憩、4ポモドーロごとに10分休憩"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button
+              id="cancelAddTaskBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold transition"
+            >
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition"
+            >
+              追加して自動保存
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Slot Edit & 30-Min Operations Modal -->
+    <div id="slotModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full sm:max-w-lg rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div id="modalTimeBadge" class="text-xs font-bold text-indigo-600 dark:text-indigo-400 tabular-nums">
+              12/14(月) 05:30〜06:00（枠 #12）
+            </div>
+            <h2 class="text-base font-bold mt-0.5">30分ブロックの編集・調整</h2>
+          </div>
+          <button
+            id="closeModalBtn"
+            type="button"
+            aria-label="閉じる"
+            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Quick Preset Chips inside Modal -->
+        <div class="mt-3">
+          <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1.5">
+            プリセットをワンタップ適用（この30分枠）
+          </div>
+          <div id="modalPresetChips" class="flex flex-wrap gap-1.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <form id="slotForm" class="mt-3.5 space-y-3">
+          <div>
+            <label for="slotTitleInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              予定・タスク名
+            </label>
+            <input
+              id="slotTitleInput"
+              type="text"
+              placeholder="例: 数学I・A基礎問、通信制レポート、睡眠"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="slotSubjectInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                科目・カテゴリ
+              </label>
+              <input
+                id="slotSubjectInput"
+                type="text"
+                placeholder="例: 数学I・A基礎問 / 睡眠"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+
+            <div>
+              <label for="slotPomoInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                ポモドーロ数（1枠=1目安）
+              </label>
+              <input
+                id="slotPomoInput"
+                type="number"
+                min="0"
+                max="4"
+                step="0.5"
+                class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="slotNotesInput" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">
+              メモ・参考書範囲・休憩ルール
+            </label>
+            <textarea
+              id="slotNotesInput"
+              rows="2"
+              placeholder="25分集中＋5分休憩、4ポモドーロごとに10分休憩など"
+              class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            ></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 text-xs sm:text-sm font-medium cursor-pointer">
+              <input id="slotCompletedInput" type="checkbox" class="w-4 h-4 rounded accent-indigo-600" />
+              <span>この30分枠を完了にする</span>
+            </label>
+            <button
+              id="startPomoForSlotBtn"
+              type="button"
+              class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            >
+              25分タイマーを開始
+            </button>
+          </div>
+
+          <!-- Quick 30-Minute Rearrangement & Shift Actions -->
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800">
+            <div class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-2">
+              クイック30分操作（ドラッグして週間表へ・自動保存）
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+              <button id="moveUpBtn" type="button" class="py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                ↑ 30分上へ
+              </button>
+              <button id="moveDownBtn" type="button" class="py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                ↓ 30分下へ
+              </button>
+              <button id="duplicateNextBtn" type="button" class="py-1.5 px-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold transition">
+                次枠へ複製
+              </button>
+              <button id="shiftPlus30Btn" type="button" class="py-1.5 px-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 text-xs font-semibold transition">
+                以降+30分
+              </button>
+              <button id="shiftPlus60Btn" type="button" class="py-1.5 px-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 hover:bg-amber-100 text-xs font-semibold transition">
+                以降+60分
+              </button>
+              <button id="clearSlotBtn" type="button" class="py-1.5 px-2 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 hover:bg-rose-100 text-xs font-semibold transition">
+                空欄にする
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
+            <button
+              id="cancelSlotBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold transition"
+            >
+              キャンセル
+            </button>
+            <button
+              type="submit"
+              class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-2xs transition"
+            >
+              反映して保存
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ICS / CSV / JSON Calendar Import Modal -->
+    <div id="importModal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-2xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div class="w-full sm:max-w-2xl rounded-t-3xl sm:rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 shadow-2xl max-h-[92vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 pb-3 border-b border-slate-200 dark:border-slate-800">
+          <div>
+            <div class="text-xs font-bold text-sky-600 dark:text-sky-400">カレンダー予定取り込み</div>
+            <h2 class="text-base font-bold mt-0.5">ICS / CSV / JSON 予定の反映</h2>
+          </div>
+          <button
+            id="closeImportModalBtn"
+            type="button"
+            aria-label="閉じる"
+            class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 font-bold"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="mt-4 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-slate-700 dark:text-slate-200">ファイルまたはテキスト貼り付け</span>
+            <div class="flex items-center gap-2">
+              <label
+                for="calFileInput"
+                class="cursor-pointer px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 font-semibold hover:bg-slate-200/70 transition"
+              >
+                ICS / CSV / JSON 選択
+              </label>
+              <input id="calFileInput" type="file" accept=".ics,.csv,.json,text/calendar,text/csv,application/json" class="hidden" />
+              <button
+                id="loadSampleEventsBtn"
+                type="button"
+                class="px-2.5 py-1 rounded-lg bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-200 font-semibold hover:bg-sky-200 transition"
+              >
+                今週サンプル（剣道・プライム）読込
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            id="calImportTextarea"
+            rows="6"
+            placeholder='JSON例: [{"date":"2026-12-19","start":"15:15","end":"17:45","title":"剣道"}] または ICS / CSV を貼り付け'
+            class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-2.5 font-mono text-[11px] focus:outline-none focus:ring-2 focus:ring-sky-500"
+          ></textarea>
+
+          <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button
+              id="cancelImportModalBtn"
+              type="button"
+              class="px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-xs font-semibold transition"
+            >
+              閉じる
+            </button>
+            <button
+              id="applyCalImportBtn"
+              type="button"
+              class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition"
+            >
+              予定を反映して自動保存
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // Constants & Configuration (Mon-Sun, 24h x 30m = 48 slots per day)
+      // =========================================================================
+      const SLOTS_PER_DAY = 48;
+      const SLOT_MINUTES = 30;
+      const STORAGE_KEY = 'studysapuri_30m_weekly_v1';
+      let calendarRowHeight = Math.max(20, Math.min(56, Number(localStorage.getItem(STORAGE_KEY + '_row_height')) || 28));
+      let calendarDragSelection = null;
+      let suppressCalendarClickUntil = 0;
+      const DAY_LABELS = ['月', '火', '水', '木', '金', '土', '日'];
+      const META_KEY = STORAGE_KEY + '_meta_v2';
+      const BACKUP_KEY = STORAGE_KEY + '_auto_backups_v2';
+      const MAX_UNDO = 30;
+      let undoStack = [];
+      let lastUndoSnapshot = null;
+      let appMeta = { weeklyGoalHours: 20, lastBackupAt: 0, customRhythms: [], customBooks: [], bookProgress: {} };
+      let backupTimer = null;
+      const TARGET_SLEEP_HOURS = 7.5; // 21:20-04:50 / 21:00-04:30基準（15枠=7.5h）
+
+      // 教材別の学習タスク。既存プリセットID・保存済み予定は変更せず、選択肢として追加する。
+      const BOOK_GROUPS = [
+        { subject: '数学 I・A', books: ['基礎問題精講（I・A）', '青チャート'] },
+        { subject: '数学 II・B・ベクトル', books: ['基礎問題精講（II・B＋ベクトル）', '標準問題精講'] },
+        { subject: '数学 III・C', books: ['基礎問題精講（III・C）'] },
+        { subject: '数学検定', books: ['本試験型 数学検定2級 試験問題集'] },
+        { subject: '英語・英文法', books: ['英文法ポラリス 0（基礎レベル）', '英文法ポラリス 1（標準レベル）', '英文法ポラリス 2（応用レベル）'] },
+        { subject: '英語・長文', books: ['The Rules 英語長文 1（入試基礎）'] },
+        { subject: '英語・英作文', books: ['英作文ハイパートレーニング 和文英訳編'] },
+        { subject: '英語・単語／熟語', books: ['英熟語ターゲット 1000', 'TARGET 1900', 'TARGET 1200'] },
+        { subject: '英語・検定', books: ['英検過去問題集 2級'] },
+        { subject: '国語・古文', books: ['古文単語315', '八澤のたった6時間で古典文法'] },
+        { subject: '国語・現代文', books: ['船口のゼロから読み解く最強の現代文'] },
+        { subject: '国語・漢文', books: ['漢文早覚え速答法'] },
+        { subject: '化学基礎・化学', books: ['化学［化学基礎・化学］入門問題精講', '坂田アキラの化学基礎の解法が面白いほどわかる本'] },
+        { subject: '地学基礎', books: ['必修整理ノート 地学基礎'] },
+        { subject: '地理', books: ['一問一答 地理', '地理用語集', '大学入学共通テスト 地理総合、地理探究の点数が面白いほどとれる本'] },
+        { subject: '政治・経済', books: ['政治・経済 用語集', '政治・経済 問題集', '蔭山克秀の政治・経済が面白いほどわかる本'] },
+        { subject: '情報Ⅰ', books: ['藤原進之介の ゼロから始める情報Ⅰ'] },
+      ];
+      const BOOK_COLOR_BY_GROUP = (subject) => {
+        const palette = [
+          ['数学', 'bg-blue-100 text-blue-950 border-blue-400 dark:bg-blue-950/80 dark:text-blue-100 dark:border-blue-700', 'bg-blue-100/90 text-blue-950 border-l-4 border-blue-700 dark:bg-blue-950/75 dark:text-blue-100'],
+          ['英語', 'bg-fuchsia-100 text-fuchsia-950 border-fuchsia-400 dark:bg-fuchsia-950/80 dark:text-fuchsia-100 dark:border-fuchsia-700', 'bg-fuchsia-100/90 text-fuchsia-950 border-l-4 border-fuchsia-700 dark:bg-fuchsia-950/75 dark:text-fuchsia-100'],
+          ['国語', 'bg-lime-100 text-lime-950 border-lime-500 dark:bg-lime-950/80 dark:text-lime-100 dark:border-lime-700', 'bg-lime-100/90 text-lime-950 border-l-4 border-lime-700 dark:bg-lime-950/75 dark:text-lime-100'],
+          ['化学', 'bg-orange-100 text-orange-950 border-orange-400 dark:bg-orange-950/80 dark:text-orange-100 dark:border-orange-700', 'bg-orange-100/90 text-orange-950 border-l-4 border-orange-700 dark:bg-orange-950/75 dark:text-orange-100'],
+          ['地学', 'bg-cyan-100 text-cyan-950 border-cyan-400 dark:bg-cyan-950/80 dark:text-cyan-100 dark:border-cyan-700', 'bg-cyan-100/90 text-cyan-950 border-l-4 border-cyan-700 dark:bg-cyan-950/75 dark:text-cyan-100'],
+          ['地理', 'bg-yellow-100 text-yellow-950 border-yellow-500 dark:bg-yellow-950/80 dark:text-yellow-100 dark:border-yellow-700', 'bg-yellow-100/90 text-yellow-950 border-l-4 border-yellow-700 dark:bg-yellow-950/75 dark:text-yellow-100'],
+          ['政治', 'bg-rose-100 text-rose-950 border-rose-400 dark:bg-rose-950/80 dark:text-rose-100 dark:border-rose-700', 'bg-rose-100/90 text-rose-950 border-l-4 border-rose-700 dark:bg-rose-950/75 dark:text-rose-100'],
+          ['情報', 'bg-slate-200 text-slate-950 border-slate-500 dark:bg-slate-800 dark:text-slate-100 dark:border-slate-600', 'bg-slate-200/90 text-slate-950 border-l-4 border-slate-700 dark:bg-slate-800/90 dark:text-slate-100'],
+        ];
+        const found = palette.find(([key]) => subject.includes(key));
+        const c = found || ['その他', 'bg-teal-100 text-teal-950 border-teal-400 dark:bg-teal-950/80 dark:text-teal-100 dark:border-teal-700', 'bg-teal-100/90 text-teal-950 border-l-4 border-teal-700 dark:bg-teal-950/75 dark:text-teal-100'];
+        return { chipClass: c[1], blockClass: c[2] };
+      };
+
+      const BOOK_PRESETS = BOOK_GROUPS.flatMap((group, groupIndex) =>
+        group.books.map((book, bookIndex) => ({
+          id: `book_${groupIndex}_${bookIndex}`,
+          label: book,
+          subject: group.subject,
+          defaultTitle: book,
+          pomo: 1,
+          category: 'study',
+          note: `教材別学習タスク：${group.subject}（25分学習＋5分休憩を目安）`,
+          ...BOOK_COLOR_BY_GROUP(group.subject),
+        }))
+      );
+
+      const PRESETS = [
+        {
+          id: 'sleep',
+          label: '睡眠',
+          subject: '睡眠',
+          defaultTitle: '睡眠',
+          pomo: 0,
+          category: 'sleep',
+          note: '睡眠時間自動判定の対象（目標7.5h・21:20〜04:50目安）',
+          chipClass: 'bg-slate-800 text-slate-100 border-slate-700 dark:bg-slate-800 dark:text-slate-100',
+          blockClass: 'bg-slate-800 text-slate-100 border-l-4 border-indigo-400 dark:bg-slate-800/95',
+        },
+        {
+          id: 'meal_bath',
+          label: '食事・風呂',
+          subject: '生活時間',
+          defaultTitle: '食事・休憩・風呂',
+          pomo: 0,
+          category: 'life',
+          note: '朝食06:00〜06:20 / 昼食11:10〜12:30 / 夕食・風呂17:10〜18:40',
+          chipClass: 'bg-stone-100 text-stone-900 border-stone-400 dark:bg-stone-800 dark:text-stone-100 dark:border-stone-600',
+          blockClass: 'bg-stone-100/90 text-stone-950 border-l-4 border-stone-600 dark:bg-stone-800/90 dark:text-stone-100',
+        },
+        {
+          id: 'comm_report',
+          label: '通信制レポート',
+          subject: '通信制・レポート',
+          defaultTitle: '通信制・総合レポート',
+          pomo: 1,
+          category: 'study',
+          note: '25分勉強＋5分休憩（通信制レポート・視聴）',
+          chipClass: 'bg-cyan-100 text-cyan-900 border-cyan-300 dark:bg-cyan-950/80 dark:text-cyan-200 dark:border-cyan-800',
+          blockClass: 'bg-cyan-100/90 text-cyan-950 border-l-4 border-cyan-600 dark:bg-cyan-950/75 dark:text-cyan-100',
+        },
+        {
+          id: 'math_1a',
+          label: '数学I・A基礎問',
+          subject: '数学I・A基礎問',
+          defaultTitle: '数学I・A 基礎問題精講',
+          pomo: 1,
+          category: 'study',
+          note: '25分計算演習＋5分休憩（4ポモドーロごとに10分休憩）',
+          chipClass: 'bg-indigo-100 text-indigo-900 border-indigo-300 dark:bg-indigo-950/80 dark:text-indigo-200 dark:border-indigo-800',
+          blockClass: 'bg-indigo-100/90 text-indigo-950 border-l-4 border-indigo-600 dark:bg-indigo-950/75 dark:text-indigo-100',
+        },
+        {
+          id: 'vocab_en_ko',
+          label: '英単語・古文単語',
+          subject: '英単語・古文単語',
+          defaultTitle: '英単語・古文単語・文法',
+          pomo: 1,
+          category: 'study',
+          note: '25分暗記周回＋5分休憩（TARGET 1200 / 古文単語315 / ポラリス）',
+          chipClass: 'bg-violet-100 text-violet-900 border-violet-300 dark:bg-violet-950/80 dark:text-violet-200 dark:border-violet-800',
+          blockClass: 'bg-violet-100/90 text-violet-950 border-l-4 border-violet-600 dark:bg-violet-950/75 dark:text-violet-100',
+        },
+        {
+          id: 'studysapuri',
+          label: 'スタサプ55+5',
+          subject: 'スタディサプリ',
+          defaultTitle: 'スタディサプリ（55分＋5分）',
+          pomo: 2,
+          category: 'study',
+          note: '55分講義視聴＋5分休憩（数・英以外の理解・補強に活用）',
+          chipClass: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-950/80 dark:text-emerald-200 dark:border-emerald-800',
+          blockClass: 'bg-emerald-100/90 text-emerald-950 border-l-4 border-emerald-600 dark:bg-emerald-950/75 dark:text-emerald-100',
+        },
+        {
+          id: 'hum_sci_info',
+          label: '国・社・理基・情報Ⅰ',
+          subject: '国語・社会・理科基礎・情報Ⅰ',
+          defaultTitle: '国語・社会・理科基礎・情報Ⅰ',
+          pomo: 1,
+          category: 'study',
+          note: '25分集中＋5分休憩（古文・漢文・現代文・地理・政経・化基・地基・情報Ⅰ）',
+          chipClass: 'bg-teal-100 text-teal-900 border-teal-300 dark:bg-teal-950/80 dark:text-teal-200 dark:border-teal-800',
+          blockClass: 'bg-teal-100/90 text-teal-950 border-l-4 border-teal-600 dark:bg-teal-950/75 dark:text-teal-100',
+        },
+        ...BOOK_PRESETS,
+        {
+          id: 'free_break',
+          label: '休憩・自由時間',
+          subject: '休憩・自由時間',
+          defaultTitle: '休憩・自由時間',
+          pomo: 0,
+          category: 'rest',
+          note: '10分休憩・リフレッシュ・自由時間',
+          chipClass: 'bg-emerald-100 text-emerald-950 border-emerald-400 dark:bg-emerald-950/80 dark:text-emerald-100 dark:border-emerald-700',
+          blockClass: 'bg-emerald-100/90 text-emerald-950 border-l-4 border-emerald-700 dark:bg-emerald-950/75 dark:text-emerald-100',
+        },
+        {
+          id: 'prep_next',
+          label: '翌日準備',
+          subject: '翌日準備',
+          defaultTitle: '翌日準備（20:45〜21:00）',
+          pomo: 0,
+          category: 'life',
+          note: '毎日20:45〜21:00の翌日準備・持ち物・教材確認',
+          chipClass: 'bg-neutral-200 text-neutral-950 border-neutral-500 dark:bg-neutral-800 dark:text-neutral-100 dark:border-neutral-600',
+          blockClass: 'bg-neutral-200/90 text-neutral-950 border-l-4 border-neutral-700 dark:bg-neutral-800/90 dark:text-neutral-100',
+        },        {
+          id: 'event_kendo',
+          label: '剣道・予定',
+          subject: '剣道・予定',
+          defaultTitle: '剣道・カレンダー予定',
+          pomo: 0,
+          category: 'event',
+          note: '土曜15:15〜17:45 剣道や学校・リハビリ等の固定予定',
+          chipClass: 'bg-orange-50 text-orange-950 border-orange-700 dark:bg-orange-950 dark:text-orange-100 dark:border-orange-600',
+          blockClass: 'bg-orange-50/90 text-orange-950 border-l-4 border-orange-800 dark:bg-orange-950/80 dark:text-orange-100',
+        },
+      ];
+
+      const PRESET_MAP = Object.fromEntries(PRESETS.map((p) => [p.id, p]));
+
+      const DEFAULT_EVENTS = [
+        {
+          date: '2026-12-19',
+          start: '15:15',
+          end: '17:45',
+          title: '剣道',
+          subject: '剣道・予定',
+          note: '土曜 15:15〜17:45 剣道',
+        },
+        ...['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20'].map((d) => ({
+          date: d,
+          allDay: true,
+          title: 'プライムサブスク',
+          note: '終日メモ',
+        })),
+      ];
+
+      // =========================================================================
+      // Date & Slot Utilities
+      // =========================================================================
+      function pad2(n) {
+        return String(n).padStart(2, '0');
+      }
+
+      function formatDateKey(dateObj) {
+        return `${dateObj.getFullYear()}-${pad2(dateObj.getMonth() + 1)}-${pad2(dateObj.getDate())}`;
+      }
+
+      function parseDateKey(dateKey) {
+        const [y, m, d] = String(dateKey || '2026-12-14').split('-').map(Number);
+        return new Date(y || 2026, (m || 1) - 1, d || 1);
+      }
+
+      function getMondayOfWeek(dateObj) {
+        const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        const day = d.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        d.setDate(d.getDate() + diff);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function addDays(dateObj, days) {
+        const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate() + days);
+        d.setHours(0, 0, 0, 0);
+        return d;
+      }
+
+      function slotIndexToTime(idx) {
+        const totalMins = idx * SLOT_MINUTES;
+        const h = Math.floor(totalMins / 60);
+        const m = totalMins % 60;
+        return `${pad2(h)}:${pad2(m)}`;
+      }
+
+      function slotRangeLabel(idx, span = 1) {
+        return `${slotIndexToTime(idx)}〜${slotIndexToTime(Math.min(SLOTS_PER_DAY, idx + span))}`;
+      }
+
+      function timeToSlotFloor(hhmm) {
+        const [h, m] = String(hhmm || '00:00').split(':').map(Number);
+        const mins = (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+        return Math.max(0, Math.min(SLOTS_PER_DAY - 1, Math.floor(mins / SLOT_MINUTES)));
+      }
+
+      function timeToSlotCeil(hhmm) {
+        const [h, m] = String(hhmm || '00:30').split(':').map(Number);
+        const mins = (Number.isFinite(h) ? h : 0) * 60 + (Number.isFinite(m) ? m : 0);
+        return Math.max(1, Math.min(SLOTS_PER_DAY, Math.ceil(mins / SLOT_MINUTES)));
+      }
+
+      function makeSlot(presetId, overrides = {}) {
+        const p = PRESET_MAP[presetId] || PRESET_MAP.free_break;
+        return {
+          presetId: p.id,
+          title: overrides.title !== undefined ? overrides.title : p.defaultTitle,
+          subject: overrides.subject !== undefined ? overrides.subject : p.subject,
+          notes: overrides.notes !== undefined ? overrides.notes : p.note,
+          pomo: overrides.pomo !== undefined ? Number(overrides.pomo) : p.pomo,
+          completed: Boolean(overrides.completed),
+          locked: Boolean(overrides.locked),
+        };
+      }
+
+      function buildDayFromRhythm(dateKey, rhythmId = 'auto', events = []) {
+        // 初期予定は睡眠だけ。その他の時間帯は空欄にして、ユーザーが自分で配置する。
+        const slots = Array.from({ length: SLOTS_PER_DAY }, () =>
+          makeSlot('free_break', { title: '', subject: '', pomo: 0 })
+        );
+        for (let i = 0; i <= 8; i++) {
+          slots[i] = makeSlot('sleep', { title: '睡眠', subject: '睡眠' });
+        }
+        for (let i = 42; i <= 47; i++) {
+          slots[i] = makeSlot('sleep', { title: '睡眠', subject: '睡眠' });
+        }
+        return slots;
+      }
+
+      // =========================================================================
+      // State & Automatic Persistence (localStorage + URL Hash #sync=)
+      // =========================================================================
+      function serializeCoreState() {
+        return JSON.stringify({
+          w: formatDateKey(state.weekStart), sp: state.span, dk: state.dark ? 1 : 0,
+          pc: state.pomo.completedCount, ev: state.events,
+          dy: Object.fromEntries(Object.keys(state.days).map((key) => [key, (state.days[key] || []).map((slot) => ({
+            p: slot.presetId, t: slot.title || '', s: slot.subject || '', n: slot.notes || '',
+            pm: Number(slot.pomo) || 0, c: slot.completed ? 1 : 0, l: slot.locked ? 1 : 0,
+          }))])),
+        });
+      }
+
+      function updateUndoButton() {
+        const btn = document.getElementById('undoActionBtn');
+        if (btn) btn.disabled = undoStack.length === 0;
+      }
+
+      function undoLastAction() {
+        if (!undoStack.length) return;
+        const previous = undoStack.pop();
+        try {
+          applyParsedPayload(JSON.parse(previous));
+          lastUndoSnapshot = serializeCoreState();
+          saveStateAutomatic();
+          renderAll();
+          updateUndoButton();
+          showToast('直前の操作を元に戻しました');
+        } catch (error) { console.error('Undo error:', error); showToast('元に戻せませんでした'); }
+      }
+
+      function loadAppMeta() {
+        try {
+          const raw = localStorage.getItem(META_KEY);
+          if (raw) appMeta = { ...appMeta, ...JSON.parse(raw) };
+        } catch (error) { console.warn('目標設定の読込に失敗:', error); }
+      }
+      function saveAppMeta() {
+        try { localStorage.setItem(META_KEY, JSON.stringify(appMeta)); } catch (error) { showToast('目標設定を保存できませんでした'); }
+      }
+
+      function buildBackupPayload() {
+        return { version: 2, createdAt: new Date().toISOString(), schedule: JSON.parse(serializeCoreState()), meta: appMeta };
+      }
+      function createAutomaticBackup(force = false) {
+        const now = Date.now();
+        if (!force && now - Number(appMeta.lastBackupAt || 0) < 5 * 60 * 1000) return;
+        try {
+          const item = buildBackupPayload();
+          const history = JSON.parse(localStorage.getItem(BACKUP_KEY) || '[]');
+          history.unshift(item);
+          localStorage.setItem(BACKUP_KEY, JSON.stringify(history.slice(0, 10)));
+          appMeta.lastBackupAt = now;
+          saveAppMeta();
+          const status = document.getElementById('backupStatus');
+          if (status) status.textContent = `端末内バックアップ済み ${new Date(now).toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit' })}`;
+        } catch (error) {
+          console.warn('自動バックアップ失敗:', error);
+          const status = document.getElementById('backupStatus');
+          if (status) status.textContent = 'バックアップ容量不足の可能性';
+        }
+      }
+      function downloadBackup() {
+        const blob = new Blob([JSON.stringify(buildBackupPayload(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a'); a.href = url;
+        a.download = `study-planner-backup-${formatDateKey(new Date())}.json`; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('バックアップを書き出しました');
+      }
+
+      function renderDashboard() {
+        const visible = getVisibleDates();
+        let planned = 0, completed = 0;
+        const subjects = {};
+        visible.forEach((date) => {
+          (state.days[formatDateKey(date)] || []).forEach((slot) => {
+            if (!slot || (PRESET_MAP[slot.presetId]?.category || '') !== 'study') return;
+            planned++;
+            if (slot.completed) completed++;
+            const subject = String(slot.subject || PRESET_MAP[slot.presetId]?.label || '未分類').trim() || '未分類';
+            subjects[subject] = (subjects[subject] || { total: 0, done: 0 });
+            subjects[subject].total++;
+            if (slot.completed) subjects[subject].done++;
+          });
+        });
+        const setText = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value; };
+        setText('dashboardPeriod', `${formatDateKey(state.weekStart)} 〜 ${formatDateKey(addDays(state.weekStart, 6))}`);
+        setText('dashPlanned', `${(planned * .5).toFixed(1)}h`);
+        setText('dashCompleted', `${(completed * .5).toFixed(1)}h`);
+        setText('dashRate', `${planned ? Math.round(completed / planned * 100) : 0}%`);
+        setText('dashSubjects', String(Object.keys(subjects).length));
+        const goal = Math.max(1, Math.min(168, Number(appMeta.weeklyGoalHours) || 20));
+        const actual = completed * .5;
+        const pct = Math.min(100, actual / goal * 100);
+        setText('goalProgressLabel', `${actual.toFixed(1)} / ${goal}h`);
+        const bar = document.getElementById('goalProgressBar'); if (bar) bar.style.width = `${pct}%`;
+        const input = document.getElementById('weeklyGoalInput'); if (input && document.activeElement !== input) input.value = String(goal);
+        const subjectWrap = document.getElementById('subjectAnalytics');
+        if (subjectWrap) {
+          const entries = Object.entries(subjects).sort((a,b) => b[1].total - a[1].total).slice(0, 6);
+          subjectWrap.innerHTML = entries.length ? entries.map(([name, data]) => {
+            const ratio = data.total ? data.done / data.total * 100 : 0;
+            const safe = name.replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+            return `<div><div class="flex justify-between gap-2 text-[11px] mb-1"><span class="font-semibold truncate">${safe}</span><span class="tabular-nums text-slate-500">${(data.total*.5).toFixed(1)}h / 完了${data.done*.5}h</span></div><div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-500 rounded-full" style="width:${ratio}%"></div></div></div>`;
+          }).join('') : '<div class="text-xs text-slate-400">学習予定を追加すると科目別の集計が表示されます。</div>';
+        }
+        const monthKey = formatDateKey(state.weekStart).slice(0,7);
+        let monthSlots = 0;
+        Object.entries(state.days).forEach(([key, slots]) => { if (key.startsWith(monthKey)) (slots || []).forEach(slot => { if (slot && PRESET_MAP[slot.presetId]?.category === 'study') monthSlots++; }); });
+        setText('monthlyTotal', `今月 ${(monthSlots*.5).toFixed(1)}h`);
+        setText('analyticsMonthLabel', monthKey);
+        updateUndoButton();
+      }
+
+      const state = {
+        weekStart: getMondayOfWeek(new Date(2026, 11, 14)),
+        span: 7,
+        dark: false,
+        events: DEFAULT_EVENTS.map((e) => ({ ...e })),
+        days: {},
+        editingSlot: null,
+        pomo: {
+          mode: 'focus', // 'focus' (25m) | 'break' (5m)
+          secondsLeft: 25 * 60,
+          running: false,
+          completedCount: 0,
+        },
+      };
+
+      function encodeCompactState() {
+        const compactDays = {};
+        Object.keys(state.days).forEach((dKey) => {
+          compactDays[dKey] = (state.days[dKey] || []).map((s) => ({
+            p: s.presetId,
+            t: s.title || '',
+            s: s.subject || '',
+            n: s.notes || '',
+            pm: Number(s.pomo) || 0,
+            c: s.completed ? 1 : 0,
+            l: s.locked ? 1 : 0,
+          }));
+        });
+        const json = JSON.stringify({
+          w: formatDateKey(state.weekStart),
+          sp: state.span,
+          dk: state.dark ? 1 : 0,
+          pc: state.pomo.completedCount,
+          gh: Number(appMeta.weeklyGoalHours) || 20,
+          ev: state.events,
+          dy: compactDays,
+        });
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) {
+          bin += String.fromCharCode(bytes[i]);
+        }
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodeCompactState(encoded) {
+        if (!encoded) return null;
+        const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+        const padLen = (4 - (b64.length % 4)) % 4;
+        const bin = atob(b64 + '='.repeat(padLen));
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) {
+          bytes[i] = bin.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        return JSON.parse(json);
+      }
+
+      function applyParsedPayload(parsed) {
+        if (!parsed || typeof parsed !== 'object') return false;
+        if (parsed.w) {
+          state.weekStart = getMondayOfWeek(parseDateKey(parsed.w));
+        }
+        if ([1, 3, 7].includes(Number(parsed.sp))) {
+          state.span = Number(parsed.sp);
+        }
+        if (parsed.dk !== undefined) {
+          state.dark = Boolean(parsed.dk);
+        }
+        if (typeof parsed.pc === 'number') {
+          state.pomo.completedCount = parsed.pc;
+        }
+        if (Number.isFinite(Number(parsed.gh)) && Number(parsed.gh) >= 1 && Number(parsed.gh) <= 168) {
+          appMeta.weeklyGoalHours = Number(parsed.gh);
+          saveAppMeta();
+        }
+        if (Array.isArray(parsed.ev) && parsed.ev.length > 0) {
+          state.events = parsed.ev;
+        }
+        if (parsed.dy && typeof parsed.dy === 'object') {
+          const nextDays = {};
+          Object.keys(parsed.dy).forEach((dKey) => {
+            const arr = parsed.dy[dKey];
+            if (Array.isArray(arr) && arr.length === SLOTS_PER_DAY) {
+              nextDays[dKey] = arr.map((item) =>
+                makeSlot(item.p || 'free_break', {
+                  title: item.t ?? '',
+                  subject: item.s ?? '',
+                  notes: item.n ?? '',
+                  pomo: Number(item.pm) || 0,
+                  completed: Boolean(item.c),
+                  locked: Boolean(item.l),
+                })
+              );
+            }
+          });
+          state.days = { ...state.days, ...nextDays };
+        }
+        return true;
+      }
+
+      function saveStateAutomatic() {
+        try {
+          const currentSnapshot = serializeCoreState();
+          if (lastUndoSnapshot && currentSnapshot !== lastUndoSnapshot) {
+            undoStack.push(lastUndoSnapshot);
+            if (undoStack.length > MAX_UNDO) undoStack.shift();
+          }
+          lastUndoSnapshot = currentSnapshot;
+          const payload = {
+            w: formatDateKey(state.weekStart),
+            sp: state.span,
+            dk: state.dark ? 1 : 0,
+            pc: state.pomo.completedCount,
+            gh: Number(appMeta.weeklyGoalHours) || 20,
+            ev: state.events,
+            dy: Object.fromEntries(
+              Object.keys(state.days).map((dKey) => [
+                dKey,
+                (state.days[dKey] || []).map((s) => ({
+                  p: s.presetId,
+                  t: s.title || '',
+                  s: s.subject || '',
+                  n: s.notes || '',
+                  pm: Number(s.pomo) || 0,
+                  c: s.completed ? 1 : 0,
+                  l: s.locked ? 1 : 0,
+                })),
+              ])
+            ),
+            savedAt: Date.now(),
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          updateUndoButton();
+          createAutomaticBackup(false);
+
+          // Keep URL hash #sync= updated automatically without reloading
+          const encoded = encodeCompactState();
+          if (encoded && encoded.length < 65000) {
+            window.history.replaceState(null, '', `#sync=${encoded}`);
+          }
+
+          const badge = document.getElementById('autoSaveBadge');
+          if (badge) {
+            badge.textContent = '自動保存済み';
+          }
+        } catch (err) {
+          console.error('自動保存エラー:', err);
+        }
+      }
+
+      function loadStateOnBoot() {
+        // 1. Load localStorage first if available
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            applyParsedPayload(JSON.parse(raw));
+          }
+        } catch (err) {
+          console.error('ローカル読込エラー:', err);
+        }
+
+        // 2. If URL hash has #sync=..., decode & apply it so shared links open seamlessly
+        try {
+          const hash = window.location.hash || '';
+          const match = hash.match(/#?sync=([^&]+)/);
+          if (match && match[1]) {
+            const urlData = decodeCompactState(decodeURIComponent(match[1]));
+            if (applyParsedPayload(urlData)) {
+              localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                w: formatDateKey(state.weekStart),
+                sp: state.span,
+                dk: state.dark ? 1 : 0,
+                pc: state.pomo.completedCount,
+                ev: state.events,
+                dy: Object.fromEntries(
+                  Object.keys(state.days).map((dKey) => [
+                    dKey,
+                    (state.days[dKey] || []).map((s) => ({
+                      p: s.presetId,
+                      t: s.title || '',
+                      s: s.subject || '',
+                      n: s.notes || '',
+                      pm: Number(s.pomo) || 0,
+                      c: s.completed ? 1 : 0,
+                      l: s.locked ? 1 : 0,
+                    })),
+                  ])
+                ),
+                savedAt: Date.now(),
+              }));
+            }
+          }
+        } catch (err) {
+          console.error('URLハッシュ同期エラー:', err);
+        }
+
+        // この版への初回切替時のみ、既存の週間予定を「睡眠以外空欄」に初期化する。
+        // 既存データは自動バックアップに退避し、二度目以降の起動では再初期化しない。
+        const scheduleResetKey = STORAGE_KEY + '_sleep_only_initialized_v1';
+        if (localStorage.getItem(scheduleResetKey) !== '1') {
+          try { createAutomaticBackup(true); } catch (err) { console.warn('初期化前バックアップを作成できませんでした:', err); }
+          state.days = {};
+          state.events = [];
+          localStorage.setItem(scheduleResetKey, '1');
+        }
+        ensureWeekDays(state.weekStart);
+        saveStateAutomatic();
+      }
+
+      function ensureWeekDays(weekStart) {
+        for (let i = 0; i < 7; i++) {
+          const key = formatDateKey(addDays(weekStart, i));
+          if (!Array.isArray(state.days[key]) || state.days[key].length !== SLOTS_PER_DAY) {
+            state.days[key] = buildDayFromRhythm(key, 'auto', state.events);
+          }
+        }
+      }
+
+      function getVisibleDates() {
+        const list = [];
+        const todayKey = formatDateKey(new Date());
+        if (state.span === 7) {
+          for (let i = 0; i < 7; i++) {
+            list.push(addDays(state.weekStart, i));
+          }
+        } else if (state.span === 3) {
+          let anchor = state.weekStart;
+          for (let i = 0; i < 7; i++) {
+            const c = addDays(state.weekStart, i);
+            if (formatDateKey(c) === todayKey) {
+              anchor = c;
+              break;
+            }
+          }
+          for (let i = 0; i < 3; i++) {
+            list.push(addDays(anchor, i));
+          }
+        } else {
+          let target = state.weekStart;
+          for (let i = 0; i < 7; i++) {
+            const c = addDays(state.weekStart, i);
+            if (formatDateKey(c) === todayKey) {
+              target = c;
+              break;
+            }
+          }
+          list.push(target);
+        }
+        list.forEach((d) => {
+          const key = formatDateKey(d);
+          if (!Array.isArray(state.days[key]) || state.days[key].length !== SLOTS_PER_DAY) {
+            state.days[key] = buildDayFromRhythm(key, 'auto', state.events);
+          }
+        });
+        return list;
+      }
+
+      // =========================================================================
+      // Toast & Theme
+      // =========================================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        const txt = document.getElementById('toastText');
+        if (!box || !txt) return;
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.add('hidden');
+        }, 2600);
+      }
+
+      function applyTheme() {
+        const root = document.documentElement;
+        const icon = document.getElementById('themeIcon');
+        if (state.dark) {
+          root.classList.add('dark');
+          if (icon) icon.textContent = '☀️';
+        } else {
+          root.classList.remove('dark');
+          if (icon) icon.textContent = '🌙';
+        }
+      }
+
+      // =========================================================================
+      // Automatic Daily Sleep Calculation & Judgment
+      // =========================================================================
+      function calculateDaySleep(dateKey) {
+        // 当日の睡眠時間は「前日の夜〜当日の朝」にまたがる連続した睡眠として集計する。
+        // 日中の仮眠や、当日夜の睡眠は当日の睡眠時間に含めない。
+        const currentSlots = state.days[dateKey] || [];
+        const dayDate = parseDateKey(dateKey);
+        const previousDate = addDays(dayDate, -1);
+        const previousKey = formatDateKey(previousDate);
+        // 週表示の先頭（月曜日）では前日（日曜日）が表示範囲外のため、
+        // 保存データがない場合も通常の初期リズムから前夜分を補って判定する。
+        const previousSlots = Array.isArray(state.days[previousKey]) && state.days[previousKey].length === SLOTS_PER_DAY
+          ? state.days[previousKey]
+          : buildDayFromRhythm(previousKey, 'auto', state.events);
+        const isSleepSlot = (s) => !!s && (
+          s.presetId === 'sleep' || s.subject === '睡眠' || (s.title && s.title.includes('睡眠'))
+        );
+
+        let previousNightSlots = 0;
+        // 前日の18:00以降について、深夜0:00に連続してつながる睡眠だけを数える。
+        for (let i = SLOTS_PER_DAY - 1; i >= 36; i -= 1) {
+          if (!isSleepSlot(previousSlots[i])) break;
+          previousNightSlots += 1;
+        }
+
+        let currentMorningSlots = 0;
+        // 当日0:00から、睡眠が途切れるまでを数える。
+        for (let i = 0; i < SLOTS_PER_DAY; i += 1) {
+          if (!isSleepSlot(currentSlots[i])) break;
+          currentMorningSlots += 1;
+        }
+
+        const sleepSlots = previousNightSlots + currentMorningSlots;
+        const hours = sleepSlots * 0.5;
+        let status = '十分';
+        let badgeClass = 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+        if (hours < 6.0) {
+          status = '睡眠不足';
+          badgeClass = 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+        } else if (hours < 7.0) {
+          status = 'やや短め';
+          badgeClass = 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+        }
+        return { sleepSlots, hours, status, badgeClass };
+      }
+
+      // =========================================================================
+      // Rhythm Presets & One-Click Auto Gap Adjustment ("⚡ 隙間に自動調整")
+      // =========================================================================
+      function applyRhythmToVisibleDays(rhythmId) {
+        const visibleDates = getVisibleDates();
+        const customRhythm = (appMeta.customRhythms || []).find((r) => r.id === rhythmId);
+        visibleDates.forEach((d) => {
+          const dateKey = formatDateKey(d);
+          state.days[dateKey] = customRhythm?.slots?.length === SLOTS_PER_DAY
+            ? customRhythm.slots.map((slot) => ({ ...slot, completed: false, locked: false }))
+            : buildDayFromRhythm(dateKey, rhythmId, state.events);
+        });
+        saveStateAutomatic();
+        renderAll();
+        showToast('生活リズムを適用して自動保存しました');
+      }
+
+      function autoAdjustGapsOnVisibleDays() {
+        const visibleDates = getVisibleDates();
+        const rhythmId = document.getElementById('rhythmPresetSelect')?.value || 'weekday_0530_25_5';
+        const targetCountMap = {
+          weekday_0530_25_5: 16,
+          studysapuri_55_5: 12,
+          weekday_10h_20pomo: 20,
+          sat_kendo_1515: 14,
+          weekend_morn_eve: 4,
+        };
+        const targetCount = targetCountMap[rhythmId] || 16;
+
+        visibleDates.forEach((d) => {
+          const dateKey = formatDateKey(d);
+          const slots = state.days[dateKey] || buildDayFromRhythm(dateKey, rhythmId, state.events);
+
+          // Gather existing study blocks in order
+          const existingStudy = [];
+          for (let i = 0; i < SLOTS_PER_DAY; i++) {
+            const s = slots[i];
+            if (!s.locked && PRESET_MAP[s.presetId]?.category === 'study') {
+              existingStudy.push({ ...s });
+            }
+          }
+
+          // Keep locked events, sleep, meals, prep; reset open daytime slots (11..40)
+          for (let i = 11; i < 41; i++) {
+            const s = slots[i];
+            if (!s.locked && s.presetId !== 'meal_bath' && s.presetId !== 'sleep' && s.presetId !== 'prep_next') {
+              slots[i] = makeSlot('free_break', { title: '自由時間・空き枠', subject: '休憩・自由時間', pomo: 0 });
+            }
+          }
+
+          const fallbackCycle = ['comm_report', 'math_1a', 'vocab_en_ko', 'hum_sci_info', 'studysapuri'];
+          const queue = [...existingStudy];
+          let fbIdx = 0;
+          while (queue.length < targetCount) {
+            queue.push(makeSlot(fallbackCycle[fbIdx % fallbackCycle.length]));
+            fbIdx += 1;
+          }
+          const finalQueue = queue.slice(0, targetCount);
+
+          let qIdx = 0;
+          let streak = 0;
+          for (let i = 11; i < 41 && qIdx < finalQueue.length; i++) {
+            const s = slots[i];
+            if (s.locked || s.presetId === 'meal_bath' || s.presetId === 'sleep' || s.presetId === 'prep_next') {
+              streak = 0;
+              continue;
+            }
+            if (streak > 0 && streak % 4 === 0) {
+              slots[i] = makeSlot('free_break', { title: '10分休憩（4ポモ毎）', subject: '休憩・自由時間', pomo: 0 });
+              streak = 0;
+              continue;
+            }
+            slots[i] = { ...finalQueue[qIdx], completed: false };
+            qIdx += 1;
+            streak += 1;
+          }
+
+          state.days[dateKey] = slots;
+        });
+
+        saveStateAutomatic();
+        renderAll();
+        showToast('予定と食事時間を避けて隙間に自動調整しました');
+      }
+
+      // =========================================================================
+      // ICS / CSV / JSON Import Parser
+      // =========================================================================
+      function parseCalendarText(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return [];
+        const events = [];
+
+        if (text.startsWith('[') || text.startsWith('{')) {
+          const data = JSON.parse(text);
+          const list = Array.isArray(data) ? data : (data.events || []);
+          list.forEach((item) => {
+            if (!item || !item.date) return;
+            events.push({
+              date: String(item.date).slice(0, 10),
+              start: item.start || '09:00',
+              end: item.end || '10:00',
+              allDay: Boolean(item.allDay),
+              title: item.title || item.summary || '予定',
+              subject: item.subject || '剣道・予定',
+              note: item.note || item.description || '取込予定',
+            });
+          });
+          return events;
+        }
+
+        if (text.includes('BEGIN:VCALENDAR') || text.includes('BEGIN:VEVENT')) {
+          const blocks = text.split('BEGIN:VEVENT').slice(1);
+          blocks.forEach((b) => {
+            const sumMatch = b.match(/SUMMARY[^:]*:([^\r\n]+)/i);
+            const startMatch = b.match(/DTSTART[^:]*:([^\r\n]+)/i);
+            const endMatch = b.match(/DTEND[^:]*:([^\r\n]+)/i);
+            if (!startMatch) return;
+            const sRaw = startMatch[1].trim();
+            const eRaw = endMatch ? endMatch[1].trim() : sRaw;
+            const dKey = `${sRaw.slice(0, 4)}-${sRaw.slice(4, 6)}-${sRaw.slice(6, 8)}`;
+            const isAllDay = sRaw.length === 8;
+            const sTime = isAllDay ? '00:00' : `${sRaw.slice(9, 11) || '09'}:${sRaw.slice(11, 13) || '00'}`;
+            const eTime = isAllDay ? '24:00' : `${eRaw.slice(9, 11) || '10'}:${eRaw.slice(11, 13) || '00'}`;
+            events.push({
+              date: dKey,
+              start: sTime,
+              end: eTime,
+              allDay: isAllDay,
+              title: sumMatch ? sumMatch[1].trim() : '予定',
+              subject: '剣道・予定',
+              note: 'ICS取込予定',
+            });
+          });
+          return events;
+        }
+
+        const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+        lines.forEach((line, idx) => {
+          if (idx === 0 && /^date\b/i.test(line)) return;
+          const cols = line.split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
+          if (cols.length >= 2 && /^\d{4}-\d{2}-\d{2}$/.test(cols[0])) {
+            const allDayFlag = String(cols[4] || '').toLowerCase() === 'true' || cols[1] === 'allDay';
+            events.push({
+              date: cols[0],
+              start: allDayFlag ? '00:00' : (cols[1] || '09:00'),
+              end: allDayFlag ? '24:00' : (cols[2] || '10:00'),
+              allDay: allDayFlag,
+              title: cols[3] || cols[2] || '予定',
+              subject: '剣道・予定',
+              note: 'CSV取込予定',
+            });
+          }
+        });
+
+        return events;
+      }
+
+      // 今日以降は実績記録専用の過去日編集ルールにより変更不可。
+      function isEditableDateKey(dateKey) {
+        return String(dateKey || '') < formatDateKey(new Date());
+      }
+
+      function notifyDateLocked() {
+        showToast('今日以降の日程は変更できません。過去の日付を選択してください。');
+      }
+
+      // =========================================================================
+      // Mouse & Touch Drag-and-Drop
+      // =========================================================================
+      let activeDrag = null; // { type: 'preset', presetId } | { type: 'slot', fromDateKey, fromSlotIndex }
+      let touchGhost = null;
+      let sleepResizeState = null;
+      let returnModeActive = false;
+
+      function findSameTaskRun(slots, index) {
+        const current = slots[index]; if (!current) return 1;
+        let count = 1;
+        while (index + count < slots.length) {
+          const next = slots[index + count];
+          if (!next || next.locked || next.title !== current.title || next.subject !== current.subject) break;
+          count++;
+        }
+        return count;
+      }
+
+      function returnDraggedTaskToFree(payload) {
+        if (!isEditableDateKey(payload.fromDateKey)) { notifyDateLocked(); return; }
+        const slots = state.days[payload.fromDateKey];
+        if (!slots || !slots[payload.fromSlotIndex]) return;
+        const source = slots[payload.fromSlotIndex];
+        if (source.locked) { showToast('固定予定は戻せません'); return; }
+        const count = Math.max(1, Number(payload.spanCount) || 1);
+        for (let offset = 0; offset < count && payload.fromSlotIndex + offset < SLOTS_PER_DAY; offset++) {
+          const slot = slots[payload.fromSlotIndex + offset];
+          if (!slot || slot.locked || slot.title !== source.title || slot.subject !== source.subject) break;
+          slots[payload.fromSlotIndex + offset] = makeSlot('free_break', { title: '', subject: '', pomo: 0 });
+        }
+        saveStateAutomatic();
+        renderAll();
+        showToast('タスクを空き時間に戻しました');
+      }
+
+      function applyQuickActionToSlot(dateKey, slotIndex, action) {
+        if (!isEditableDateKey(dateKey)) { notifyDateLocked(); return; }
+        const slots = state.days[dateKey];
+        if (!Array.isArray(slots) || !slots[slotIndex]) return;
+        const current = slots[slotIndex];
+        if (current.locked) { showToast('固定予定にはクイック操作できません'); return; }
+        const swapWith = (nextIndex) => {
+          if (nextIndex < 0 || nextIndex >= SLOTS_PER_DAY) return false;
+          if (slots[nextIndex]?.locked) { showToast('移動先が固定予定のため操作できません'); return false; }
+          const temp = slots[nextIndex];
+          slots[nextIndex] = slots[slotIndex];
+          slots[slotIndex] = temp;
+          return true;
+        };
+        let changed = false;
+        if (action === 'moveUp') changed = swapWith(slotIndex - 1);
+        else if (action === 'moveDown') changed = swapWith(slotIndex + 1);
+        else if (action === 'duplicateNext') {
+          if (slotIndex >= SLOTS_PER_DAY - 1) return;
+          if (slots[slotIndex + 1]?.locked) { showToast('次の枠が固定予定のため複製できません'); return; }
+          slots[slotIndex + 1] = { ...current, completed: false };
+          changed = true;
+        } else if (action === 'shiftPlus30' || action === 'shiftPlus60') {
+          const count = action === 'shiftPlus30' ? 1 : 2;
+          const snapshot = slots.map((slot) => ({ ...slot }));
+          for (let idx = SLOTS_PER_DAY - 1; idx >= slotIndex + count; idx--) {
+            if (!slots[idx].locked) slots[idx] = { ...snapshot[idx - count] };
+          }
+          for (let idx = slotIndex; idx < Math.min(SLOTS_PER_DAY, slotIndex + count); idx++) {
+            if (!slots[idx].locked) slots[idx] = makeSlot('free_break', { title: '調整・休憩枠', subject: '休憩・自由時間', pomo: 0 });
+          }
+          changed = true;
+        } else if (action === 'clear') {
+          slots[slotIndex] = makeSlot('free_break', { title: '', subject: '', pomo: 0 });
+          changed = true;
+        }
+        if (changed) {
+          saveStateAutomatic();
+          renderAll();
+          showToast('クイック操作を適用して自動保存しました');
+        }
+      }
+
+      function applyDragToSlot(targetDateKey, targetSlotIndex) {
+        if (!activeDrag) return;
+        if (!isEditableDateKey(targetDateKey)) { notifyDateLocked(); return; }
+        const targetSlots = state.days[targetDateKey];
+        if (!Array.isArray(targetSlots) || !targetSlots[targetSlotIndex]) return;
+
+        if (targetSlots[targetSlotIndex].locked) {
+          showToast('固定予定の上には配置できません');
+          return;
+        }
+
+        if (activeDrag.type === 'quickAction') {
+          applyQuickActionToSlot(targetDateKey, targetSlotIndex, activeDrag.action);
+          activeDrag = null;
+          return;
+        }
+        if (activeDrag.type === 'preset') {
+          const p = PRESET_MAP[activeDrag.presetId];
+          if (!p) return;
+          targetSlots[targetSlotIndex] = makeSlot(p.id);
+          saveStateAutomatic();
+          renderAll();
+          showToast(`「${p.label}」を ${slotIndexToTime(targetSlotIndex)} に配置しました`);
+        } else if (activeDrag.type === 'slot') {
+          const { fromDateKey, fromSlotIndex } = activeDrag;
+          if (fromDateKey === targetDateKey && fromSlotIndex === targetSlotIndex) return;
+          const fromSlots = state.days[fromDateKey];
+          if (!fromSlots || !fromSlots[fromSlotIndex]) return;
+          if (fromSlots[fromSlotIndex].locked) {
+            showToast('固定予定は移動できません');
+            return;
+          }
+          const temp = { ...targetSlots[targetSlotIndex] };
+          targetSlots[targetSlotIndex] = { ...fromSlots[fromSlotIndex], completed: false };
+          fromSlots[fromSlotIndex] = temp;
+          saveStateAutomatic();
+          renderAll();
+          showToast(`${slotIndexToTime(fromSlotIndex)} → ${slotIndexToTime(targetSlotIndex)} へ移動しました`);
+        }
+        activeDrag = null;
+      }
+
+      function clearDropHover() {
+        document.querySelectorAll('.slot-drop-hover').forEach((el) => {
+          el.classList.remove('slot-drop-hover');
+        });
+      }
+
+      function handleTouchStart(e, payload, labelText) {
+        if (!e.touches || e.touches.length === 0) return;
+        const touch = e.touches[0];
+        activeDrag = payload;
+        if (!touchGhost) {
+          touchGhost = document.createElement('div');
+          touchGhost.className = 'touch-dragging-ghost px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold';
+          document.body.appendChild(touchGhost);
+        }
+        touchGhost.textContent = labelText || '移動中...';
+        touchGhost.style.left = `${touch.clientX + 10}px`;
+        touchGhost.style.top = `${touch.clientY + 10}px`;
+      }
+
+      function handleTouchMove(e) {
+        if (!activeDrag || !e.touches || e.touches.length === 0) return;
+        const touch = e.touches[0];
+        if (touchGhost) {
+          touchGhost.style.left = `${touch.clientX + 10}px`;
+          touchGhost.style.top = `${touch.clientY + 10}px`;
+        }
+        clearDropHover();
+        const cell = document.elementFromPoint(touch.clientX, touch.clientY)?.closest('[data-drop-date][data-drop-slot]');
+        if (cell) cell.classList.add('slot-drop-hover');
+      }
+
+      function handleTouchEnd(e) {
+        if (!activeDrag) return;
+        const touch = e.changedTouches && e.changedTouches[0];
+        if (touch) {
+          const hit = document.elementFromPoint(touch.clientX, touch.clientY);
+          const returnZone = hit?.closest('#returnTaskDropZone, #draggablePaletteList, #appPaletteArea');
+          const cell = hit?.closest('[data-drop-date][data-drop-slot]');
+          if (returnZone && activeDrag.type === 'slot') returnDraggedTaskToFree(activeDrag);
+          else if (cell) applyDragToSlot(cell.getAttribute('data-drop-date'), Number(cell.getAttribute('data-drop-slot')));
+        }
+        clearDropHover();
+        if (touchGhost) {
+          touchGhost.remove();
+          touchGhost = null;
+        }
+        activeDrag = null;
+      }
+
+      // =========================================================================
+      // Rendering: Palette, Weekly Grid, Sleep Badges, Stats, Pomodoro
+      // =========================================================================
+      function refreshCustomRhythmOptions() {
+        const select = document.getElementById('rhythmPresetSelect');
+        if (!select) return;
+        const keep = select.value;
+        select.querySelectorAll('option[data-custom="1"]').forEach((o) => o.remove());
+        (Array.isArray(appMeta.customRhythms) ? appMeta.customRhythms : []).forEach((r) => {
+          const opt = document.createElement('option'); opt.value = r.id; opt.textContent = r.name; opt.dataset.custom = '1'; select.appendChild(opt);
+        });
+        if ([...select.options].some((o) => o.value === keep)) select.value = keep;
+      }
+
+      function saveCurrentRhythm(name) {
+        const dateKey = formatDateKey(getVisibleDates()[0]);
+        const slots = (state.days[dateKey] || buildDayFromRhythm(dateKey)).map((slot) => ({ ...slot, completed: false, locked: false }));
+        appMeta.customRhythms = [...(appMeta.customRhythms || []), { id: `custom_rhythm_${Date.now()}`, name, slots }];
+        saveAppMeta();
+        refreshCustomRhythmOptions();
+        const select = document.getElementById('rhythmPresetSelect');
+        if (select) select.value = appMeta.customRhythms.at(-1).id;
+        showToast('現在表示中の曜日の予定をリズムとして保存しました');
+      }
+
+      function renderManagementLists() {
+        const books = document.getElementById('booksManageList');
+        const rhythms = document.getElementById('rhythmsManageList');
+        if (books) {
+          books.innerHTML = '';
+          const custom = Array.isArray(appMeta.customBooks) ? appMeta.customBooks : [];
+          [...BOOK_PRESETS, ...custom].forEach((b) => {
+            const chapters = Array.isArray(appMeta.bookProgress?.[b.id]?.chapters) ? appMeta.bookProgress[b.id].chapters : [];
+            const done = chapters.filter((c) => c.done).length;
+            const total = chapters.length;
+            const pct = total ? Math.round(done / total * 100) : 0;
+            const card = document.createElement('article');
+            card.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3 min-w-0';
+            const top = document.createElement('div'); top.className = 'flex items-start gap-2';
+            const title = document.createElement('div'); title.className = 'min-w-0 flex-1';
+            const name = document.createElement('div'); name.className = 'text-xs font-bold break-words'; name.textContent = b.label;
+            const subject = document.createElement('div'); subject.className = 'text-[10px] text-slate-500 mt-0.5'; subject.textContent = b.subject || 'その他';
+            title.append(name, subject); top.append(title);
+            if (custom.some((x) => x.id === b.id)) {
+              const del = document.createElement('button'); del.type = 'button'; del.textContent = '削除'; del.className = 'shrink-0 rounded-md border border-rose-200 px-2 py-1 text-[10px] text-rose-600';
+              del.addEventListener('click', () => { if (!confirm(`「${b.label}」を参考書一覧から削除しますか？`)) return; appMeta.customBooks = custom.filter((x) => x.id !== b.id); delete appMeta.bookProgress?.[b.id]; delete PRESET_MAP[b.id]; saveAppMeta(); renderPalette(); renderManagementLists(); }); top.append(del);
+            } else { const fixed = document.createElement('span'); fixed.textContent = '標準'; fixed.className = 'text-[10px] text-slate-400 shrink-0'; top.append(fixed); }
+            card.append(top);
+            const summary = document.createElement('div'); summary.className = 'flex items-center justify-between text-[10px] mt-3 mb-1';
+            const status = document.createElement('span'); status.textContent = total ? `完了 ${done}/${total}項目` : '目次未登録';
+            const rate = document.createElement('strong'); rate.className = 'tabular-nums'; rate.textContent = `${pct}%`; summary.append(status, rate); card.append(summary);
+            const bar = document.createElement('div'); bar.className = 'h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden';
+            const fill = document.createElement('div'); fill.className = 'h-full rounded-full bg-emerald-500'; fill.style.width = `${pct}%`; bar.append(fill); card.append(bar);
+            if (total) {
+              const details = document.createElement('details'); details.className = 'mt-3';
+              const summaryEl = document.createElement('summary'); summaryEl.className = 'cursor-pointer text-[11px] font-semibold text-indigo-600 dark:text-indigo-300'; summaryEl.textContent = '章・節の進度を更新'; details.append(summaryEl);
+              const list = document.createElement('div'); list.className = 'mt-2 space-y-1 max-h-48 overflow-y-auto';
+              chapters.forEach((chapter, index) => {
+                const line = document.createElement('label'); line.className = 'flex items-start gap-2 text-[11px] py-1';
+                const check = document.createElement('input'); check.type = 'checkbox'; check.checked = !!chapter.done; check.className = 'mt-0.5 accent-emerald-600';
+                check.addEventListener('change', () => { appMeta.bookProgress[b.id].chapters[index].done = check.checked; saveAppMeta(); renderManagementLists(); });
+                const text = document.createElement('span'); text.className = 'min-w-0 break-words'; text.textContent = chapter.title;
+                line.append(check, text); list.append(line);
+              }); details.append(list); card.append(details);
+            }
+            const action = document.createElement('button'); action.type = 'button'; action.className = 'mt-3 w-full rounded-lg border border-indigo-200 dark:border-indigo-800 px-2 py-1.5 text-[10px] font-semibold text-indigo-700 dark:text-indigo-300'; action.textContent = total ? '目次を更新' : '目次を登録';
+            action.addEventListener('click', () => { const panel = document.getElementById('tocImportPanel'); const select = document.getElementById('tocImportBookSelect'); if (panel) panel.classList.remove('hidden'); if (select) { select.value = b.id; select.dispatchEvent(new Event('change')); } document.getElementById('tocImportText')?.focus(); }); card.append(action);
+            books.appendChild(card);
+          });
+          const select = document.getElementById('tocImportBookSelect');
+          if (select) { const prior = select.value; select.innerHTML = ''; [...BOOK_PRESETS, ...custom].forEach((b) => { const opt = document.createElement('option'); opt.value = b.id; opt.textContent = `${b.subject}：${b.label}`; select.append(opt); }); if ([...select.options].some(o => o.value === prior)) select.value = prior; }
+        }
+        if (rhythms) {
+          rhythms.innerHTML = '';
+          const custom = Array.isArray(appMeta.customRhythms) ? appMeta.customRhythms : [];
+          if (!custom.length) rhythms.innerHTML = '<div class="col-span-full rounded-xl border border-dashed border-slate-300 dark:border-slate-700 p-5 text-center text-xs text-slate-500">保存済みの生活・学習リズムはありません。週間スケジュールから「今の予定をリズム保存」で登録できます。</div>';
+          custom.forEach((r) => {
+            const slots = Array.isArray(r.slots) ? r.slots : [];
+            const filled = slots.filter((slot) => slot && (slot.title || slot.subject || (slot.presetId && slot.presetId !== 'free_break'))).length;
+            const first = slots.findIndex((slot) => slot && (slot.title || slot.subject));
+            const card = document.createElement('article');
+            card.className = 'rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 p-3 min-w-0 flex flex-col gap-2';
+            const head = document.createElement('div'); head.className = 'flex items-start justify-between gap-2';
+            const title = document.createElement('div'); title.className = 'min-w-0';
+            const name = document.createElement('div'); name.className = 'text-sm font-bold break-words'; name.textContent = r.name || '名称未設定';
+            const meta = document.createElement('div'); meta.className = 'text-[10px] text-slate-500 mt-1'; meta.textContent = `登録済み ${slots.length || 0}枠・予定 ${filled}枠`;
+            title.append(name, meta);
+            const tag = document.createElement('span'); tag.className = 'shrink-0 text-[10px] rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 px-2 py-1'; tag.textContent = '保存済み';
+            head.append(title, tag); card.append(head);
+            const preview = document.createElement('div'); preview.className = 'text-[10px] text-slate-500 line-clamp-2';
+            const samples = slots.map((slot, i) => slot && (slot.title || slot.subject) ? `${slotIndexToTime(i)} ${slot.title || slot.subject}` : '').filter(Boolean).slice(0, 3);
+            preview.textContent = samples.length ? samples.join(' ／ ') : '予定の内容がありません'; card.append(preview);
+            const actions = document.createElement('div'); actions.className = 'flex gap-2 mt-auto';
+            const apply = document.createElement('button'); apply.type = 'button'; apply.textContent = '選択'; apply.className = 'flex-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 px-3 py-2 text-xs font-bold text-white';
+            apply.addEventListener('click', () => { const select = document.getElementById('rhythmPresetSelect'); if (select) select.value = r.id; showToast(`「${r.name}」を選択しました。週間スケジュールで適用できます。`); });
+            const del = document.createElement('button'); del.type = 'button'; del.textContent = '削除'; del.className = 'rounded-lg border border-rose-200 dark:border-rose-900 px-3 py-2 text-xs font-semibold text-rose-600';
+            del.addEventListener('click', () => { if (!confirm(`保存済みの「${r.name}」を削除しますか？現在の週間予定には影響しません。`)) return; appMeta.customRhythms = (appMeta.customRhythms || []).filter((x) => x.id !== r.id); saveAppMeta(); refreshCustomRhythmOptions(); renderManagementLists(); showToast('保存済みリズムを削除しました'); });
+            actions.append(apply, del); card.append(actions); rhythms.appendChild(card);
+          });
+        }      }
+
+      function renderPalette() {
+        refreshCustomRhythmOptions();
+        const list = document.getElementById('draggablePaletteList');
+        if (!list) return;
+        list.innerHTML = '';
+
+        const appendPresetButton = (p, target) => {
+          const item = document.createElement('div');
+          item.draggable = true;
+          item.className = `min-w-0 w-full cursor-grab active:cursor-grabbing rounded-xl border px-2 py-1.5 text-[11px] font-semibold flex items-center justify-between gap-1 transition hover:brightness-95 select-none ${p.chipClass}`;
+          item.innerHTML = `<span class="min-w-0 flex-1 truncate" title="${String(p.label).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}">${p.label}</span><span class="text-[9px] opacity-75 shrink-0">${p.pomo > 0 ? `${p.pomo}P` : '30m'}</span>`;
+          item.addEventListener('dragstart', (ev) => {
+            activeDrag = { type: 'preset', presetId: p.id };
+            if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = 'copy'; ev.dataTransfer.setData('text/plain', p.id); }
+          });
+          item.addEventListener('dragend', clearDropHover);
+          item.addEventListener('touchstart', (ev) => handleTouchStart(ev, { type: 'preset', presetId: p.id }, p.label), { passive: true });
+          item.addEventListener('touchmove', handleTouchMove, { passive: true });
+          item.addEventListener('touchend', handleTouchEnd);
+          item.addEventListener('click', () => openAddTaskModal({ presetId: p.id }));
+          target.appendChild(item);
+        };
+
+        const customBooks = Array.isArray(appMeta.customBooks) ? appMeta.customBooks : [];
+        const allBooks = [...BOOK_PRESETS, ...customBooks];
+        const bookIds = new Set(allBooks.map((p) => p.id));
+        const booksHeading = document.createElement('div');
+        booksHeading.className = 'col-span-full text-[11px] font-bold text-slate-600 dark:text-slate-300 pt-1';
+        booksHeading.textContent = '参考書・教材（色分け）';
+        list.appendChild(booksHeading);
+        // 参考書は従来どおり一つの一覧に並べ、教科ごとの差は色だけで示す。
+        allBooks.forEach((p) => appendPresetButton(p, list));
+        const otherHeading = document.createElement('div');
+        otherHeading.className = 'col-span-full text-[11px] font-bold text-slate-600 dark:text-slate-300 pt-2';
+        otherHeading.textContent = '生活・休憩など';
+        list.appendChild(otherHeading);
+        // 旧来の4つの学習クイックプリセットは一覧から非表示にする。
+        // 保存済み予定やプリセット定義そのものは残し、データ互換性を維持する。
+        const hiddenLegacyStudyPresets = new Set(['math_1a', 'vocab_en_ko', 'studysapuri', 'hum_sci_info']);
+        PRESETS.filter((p) => !bookIds.has(p.id) && !hiddenLegacyStudyPresets.has(p.id)).forEach((p) => appendPresetButton(p, list));
+
+        const returnTargets = [document.getElementById('returnTaskDropZone'), document.getElementById('draggablePaletteList'), document.getElementById('appPaletteArea')].filter(Boolean);
+        returnTargets.forEach((target) => {
+          if (target.dataset.returnDropBound) return;
+          target.dataset.returnDropBound = '1';
+          target.addEventListener('dragover', (ev) => { if (activeDrag?.type === 'slot') { ev.preventDefault(); target.classList.add('slot-drop-hover'); } });
+          target.addEventListener('dragleave', () => target.classList.remove('slot-drop-hover'));
+          target.addEventListener('drop', (ev) => {
+            if (activeDrag?.type !== 'slot') return;
+            ev.preventDefault(); target.classList.remove('slot-drop-hover');
+            returnDraggedTaskToFree(activeDrag); activeDrag = null;
+          });
+        });
+        const returnModeBtn = document.getElementById('returnModeBtn');
+        if (returnModeBtn && !returnModeBtn.dataset.bound) {
+          returnModeBtn.dataset.bound = '1';
+          returnModeBtn.addEventListener('click', () => {
+            returnModeActive = !returnModeActive;
+            returnModeBtn.classList.toggle('bg-rose-600', returnModeActive);
+            returnModeBtn.classList.toggle('text-white', returnModeActive);
+            showToast(returnModeActive ? '戻したい週間表の予定をタップしてください' : '予定を戻すモードを終了しました');
+          });
+        }
+        renderManagementLists();
+      }
+
+      function renderCalendar() {
+        const visibleDates = getVisibleDates();
+        const colCount = visibleDates.length;
+        const headerRow = document.getElementById('calendarHeaderRow');
+        const gridBody = document.getElementById('calendarGridBody');
+        const weekRangeTitle = document.getElementById('weekRangeTitle');
+        const allDayBanner = document.getElementById('allDayNoteBanner');
+
+        if (!headerRow || !gridBody) return;
+
+        const firstD = visibleDates[0];
+        const lastD = visibleDates[visibleDates.length - 1];
+        if (weekRangeTitle) {
+          weekRangeTitle.textContent = `${firstD.getFullYear()}年${firstD.getMonth() + 1}月${firstD.getDate()}日〜${lastD.getMonth() + 1}月${lastD.getDate()}日`;
+        }
+
+        const visibleSet = new Set(visibleDates.map((d) => formatDateKey(d)));
+        const allDayTitles = [...new Set(
+          (state.events || [])
+            .filter((ev) => ev.allDay && visibleSet.has(ev.date))
+            .map((ev) => ev.title)
+        )];
+        if (allDayBanner) {
+          allDayBanner.textContent = allDayTitles.length > 0
+            ? `終日メモ: ${allDayTitles.join(' / ')}`
+            : '終日メモ: なし';
+        }
+
+        document.querySelectorAll('.span-btn').forEach((btn) => {
+          const s = Number(btn.getAttribute('data-span'));
+          if (s === state.span) {
+            btn.className = 'span-btn px-2 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white shadow-2xs transition';
+          } else {
+            btn.className = 'span-btn px-2 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/70 dark:hover:bg-slate-700 transition';
+          }
+        });
+
+        const now = new Date();
+        const todayKey = formatDateKey(now);
+        const gridTemplate = `56px repeat(${colCount}, minmax(132px, 1fr))`;
+
+        headerRow.style.gridTemplateColumns = gridTemplate;
+        let headerHtml = `<div class="p-2 text-[10px] font-bold text-slate-400 border-r border-slate-200 dark:border-slate-800 flex items-end justify-center">時刻</div>`;
+
+        visibleDates.forEach((d) => {
+          const dateKey = formatDateKey(d);
+          const isToday = dateKey === todayKey;
+          const dowLabel = DAY_LABELS[d.getDay() === 0 ? 6 : d.getDay() - 1];
+          const sleepInfo = calculateDaySleep(dateKey);
+
+          headerHtml += `
+            <div class="px-2 py-2 border-r border-slate-200 dark:border-slate-800 last:border-r-0 flex flex-col justify-between gap-1 ${isToday ? 'bg-indigo-50/70 dark:bg-indigo-950/35' : ''}">
+              <div class="flex items-center justify-between gap-1">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[11px] font-bold ${isToday ? 'text-indigo-600 dark:text-indigo-400' : 'text-slate-500 dark:text-slate-400'}">${dowLabel}</span>
+                  <span class="text-xs sm:text-sm font-bold tabular-nums ${isToday ? 'px-2 py-0.5 rounded-full bg-indigo-600 text-white' : ''}">${d.getMonth() + 1}/${d.getDate()}</span>
+                </div>
+                <button
+                  type="button"
+                  data-day-add="${dateKey}"
+                  title="${isEditableDateKey(dateKey) ? 'この日にタスク追加' : '今日以降は編集できません'}"
+                  ${isEditableDateKey(dateKey) ? '' : 'disabled'}
+                  class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-50 transition disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  ＋
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-1 text-[10px]">
+                <span class="text-slate-500 dark:text-slate-400 tabular-nums">睡眠 ${sleepInfo.hours.toFixed(1)}h</span>
+                <span class="font-bold px-1.5 py-0.2 rounded-full ${sleepInfo.badgeClass}">${sleepInfo.status}</span>
+              </div>
+            </div>
+          `;
+        });
+        headerRow.innerHTML = headerHtml;
+
+        headerRow.querySelectorAll('[data-day-add]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const dateKey = btn.getAttribute('data-day-add');
+            if (!isEditableDateKey(dateKey)) { notifyDateLocked(); return; }
+            openAddTaskModal({ dateKey });
+          });
+        });
+
+        const ROW_HEIGHT = calendarRowHeight;
+        gridBody.style.gridTemplateColumns = gridTemplate;
+        gridBody.style.height = `${SLOTS_PER_DAY * ROW_HEIGHT}px`;
+        gridBody.innerHTML = '';
+
+        // Time axis column
+        const timeCol = document.createElement('div');
+        timeCol.className = 'relative border-r border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50 select-none';
+        for (let s = 0; s < SLOTS_PER_DAY; s++) {
+          const cell = document.createElement('div');
+          cell.style.height = `${ROW_HEIGHT}px`;
+          const isHour = s % 2 === 0;
+          cell.className = `px-1 text-[10px] tabular-nums flex items-start justify-end pr-1.5 ${isHour ? 'font-bold text-slate-600 dark:text-slate-300 border-t border-slate-200 dark:border-slate-800' : 'text-slate-400 border-t border-dashed border-slate-100 dark:border-slate-800/60'}`;
+          cell.textContent = isHour ? `${pad2(Math.floor(s / 2))}:00` : ':30';
+          timeCol.appendChild(cell);
+        }
+        gridBody.appendChild(timeCol);
+
+        // Day columns
+        visibleDates.forEach((d) => {
+          const dateKey = formatDateKey(d);
+          const daySlots = state.days[dateKey] || [];
+          const isToday = dateKey === todayKey;
+
+          const dayCol = document.createElement('div');
+          dayCol.className = `relative border-r border-slate-200 dark:border-slate-800 last:border-r-0 ${isToday ? 'bg-indigo-50/25 dark:bg-indigo-950/15' : ''}`;
+
+          for (let s = 0; s < SLOTS_PER_DAY; s++) {
+            const dropCell = document.createElement('div');
+            dropCell.style.height = `${ROW_HEIGHT}px`;
+            dropCell.setAttribute('data-drop-date', dateKey);
+            dropCell.setAttribute('data-drop-slot', String(s));
+            const isHour = s % 2 === 0;
+            const canEditDay = isEditableDateKey(dateKey);
+            dropCell.className = `w-full ${isHour ? 'border-t border-slate-200/80 dark:border-slate-800/80' : 'border-t border-dashed border-slate-100 dark:border-slate-800/50'} ${canEditDay ? '' : 'cursor-not-allowed'}`;
+
+            dropCell.addEventListener('dragover', (ev) => {
+              if (!canEditDay) return;
+              ev.preventDefault();
+              clearDropHover();
+              dropCell.classList.add('slot-drop-hover');
+            });
+            dropCell.addEventListener('dragleave', () => dropCell.classList.remove('slot-drop-hover'));
+            dropCell.addEventListener('drop', (ev) => {
+              if (!canEditDay) return;
+              ev.preventDefault();
+              clearDropHover();
+              applyDragToSlot(dateKey, s);
+            });
+            dropCell.addEventListener('pointerdown', (ev) => {
+              if (ev.button !== 0 || !canEditDay || returnModeActive || ev.target.closest('.sleep-resize-handle')) return;
+              calendarDragSelection = { dateKey, start: s, end: s, dayCol, pointerId: ev.pointerId, moved: false };
+              dayCol.setPointerCapture?.(ev.pointerId);
+            });
+            dropCell.addEventListener('click', () => {
+              if (Date.now() < suppressCalendarClickUntil) return;
+              if (!canEditDay) { notifyDateLocked(); return; }
+              if (returnModeActive && daySlots[s] && (daySlots[s].title || daySlots[s].subject)) {
+                const run = findSameTaskRun(daySlots, s);
+                returnDraggedTaskToFree({ fromDateKey: dateKey, fromSlotIndex: s, spanCount: run });
+                returnModeActive = false; document.getElementById('returnModeBtn')?.classList.remove('bg-rose-600','text-white');
+              } else openSlotModal(dateKey, s);
+            });
+
+            dayCol.appendChild(dropCell);
+          }
+
+          // Merge consecutive identical slots into blocks
+          let i = 0;
+          while (i < SLOTS_PER_DAY) {
+            const cur = daySlots[i];
+            const hasContent = cur && (cur.title || cur.subject || cur.presetId !== 'free_break' || cur.completed);
+            if (!hasContent) {
+              i += 1;
+              continue;
+            }
+
+            let runEnd = i + 1;
+            while (runEnd < SLOTS_PER_DAY) {
+              const nxt = daySlots[runEnd];
+              if (
+                nxt &&
+                nxt.title === cur.title &&
+                nxt.subject === cur.subject &&
+                Boolean(nxt.locked) === Boolean(cur.locked)
+              ) {
+                runEnd += 1;
+              } else {
+                break;
+              }
+            }
+
+            const spanCount = runEnd - i;
+            const startIdx = i;
+            const preset = PRESET_MAP[cur.presetId] || PRESET_MAP.free_break;
+
+            let totalPomo = 0;
+            let allCompleted = true;
+            for (let k = i; k < runEnd; k++) {
+              totalPomo += Number(daySlots[k].pomo) || 0;
+              if (!daySlots[k].completed) allCompleted = false;
+            }
+
+            const blockEl = document.createElement('div');
+            blockEl.draggable = !cur.locked && isEditableDateKey(dateKey);
+            blockEl.style.top = `${startIdx * ROW_HEIGHT + 1}px`;
+            blockEl.style.height = `${Math.max(22, spanCount * ROW_HEIGHT - 2)}px`;
+            blockEl.className = `absolute left-0.5 right-0.5 z-10 rounded-lg px-1.5 py-0.5 text-[11px] leading-tight overflow-hidden cursor-pointer select-none shadow-2xs transition hover:brightness-95 ${preset.blockClass} ${allCompleted ? 'opacity-65 line-through' : ''}`;
+
+            const timeStr = slotRangeLabel(startIdx, spanCount);
+            const pomoBadge = totalPomo > 0 ? `<span class="ml-1 px-1 py-0.2 rounded bg-white/75 dark:bg-slate-900/70 text-[9px] font-bold tabular-nums">${totalPomo}P</span>` : '';
+            const lockBadge = cur.locked ? `<span class="ml-1 text-[9px] font-bold opacity-80">[固定]</span>` : '';
+
+            blockEl.innerHTML = `
+              ${cur.presetId === 'sleep' || cur.subject === '睡眠' ? `<button type="button" class="sleep-resize-handle absolute left-1/2 -translate-x-1/2 top-0 w-12 h-2 rounded-full bg-indigo-500/70 hover:bg-indigo-600 cursor-ns-resize z-20" data-sleep-resize="start" aria-label="睡眠開始時刻を変更" title="ドラッグして睡眠開始を変更"></button>` : ''}
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-bold truncate">${cur.title || preset.label}</span>
+                <span class="shrink-0 flex items-center">${pomoBadge}${lockBadge}</span>
+              </div>
+              ${spanCount >= 2 ? `<div class="text-[10px] opacity-80 truncate tabular-nums">${timeStr}${cur.subject ? ` ・ ${cur.subject}` : ''}</div>` : `<div class="text-[9px] opacity-75 truncate tabular-nums">${timeStr}</div>`}
+            `;
+
+            if (cur.presetId === 'sleep' || cur.subject === '睡眠') {
+              const bottomHandle = document.createElement('button');
+              bottomHandle.type = 'button';
+              bottomHandle.className = 'sleep-resize-handle absolute left-1/2 -translate-x-1/2 bottom-0 w-12 h-2 rounded-full bg-indigo-500/70 hover:bg-indigo-600 cursor-ns-resize z-20';
+              bottomHandle.dataset.sleepResize = 'end';
+              bottomHandle.setAttribute('aria-label', '睡眠終了時刻を変更');
+              bottomHandle.title = 'ドラッグして睡眠終了を変更';
+              blockEl.appendChild(bottomHandle);
+              blockEl.querySelectorAll('[data-sleep-resize]').forEach((handle) => {
+                handle.addEventListener('pointerdown', (ev) => {
+                  ev.preventDefault(); ev.stopPropagation();
+                  if (!isEditableDateKey(dateKey)) { notifyDateLocked(); return; }
+                  sleepResizeState = { dateKey, edge: handle.dataset.sleepResize, start: startIdx, end: runEnd, dayCol };
+                  handle.setPointerCapture?.(ev.pointerId);
+                  document.body.style.cursor = 'ns-resize';
+                });
+              });
+            }
+
+            blockEl.addEventListener('dragstart', (ev) => {
+              ev.stopPropagation();
+              if (cur.locked) {
+                ev.preventDefault();
+                return;
+              }
+              activeDrag = { type: 'slot', fromDateKey: dateKey, fromSlotIndex: startIdx, spanCount };
+              if (ev.dataTransfer) {
+                ev.dataTransfer.effectAllowed = 'move';
+                ev.dataTransfer.setData('text/plain', `${dateKey}:${startIdx}`);
+              }
+            });
+            blockEl.addEventListener('dragend', clearDropHover);
+
+            blockEl.addEventListener('touchstart', (ev) => {
+              if (!cur.locked) handleTouchStart(ev, { type: 'slot', fromDateKey: dateKey, fromSlotIndex: startIdx, spanCount }, cur.title || preset.label);
+            }, { passive: true });
+            blockEl.addEventListener('touchmove', handleTouchMove, { passive: true });
+            blockEl.addEventListener('touchend', handleTouchEnd);
+
+            blockEl.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (returnModeActive) {
+                if (cur.locked) { showToast('固定予定は戻せません'); return; }
+                returnDraggedTaskToFree({ fromDateKey: dateKey, fromSlotIndex: startIdx, spanCount });
+                returnModeActive = false;
+                document.getElementById('returnModeBtn')?.classList.remove('bg-rose-600', 'text-white');
+              } else openSlotModal(dateKey, startIdx);
+            });
+
+            dayCol.appendChild(blockEl);
+            i = runEnd;
+          }
+
+          // Red horizontal current-time line on today's column
+          if (isToday) {
+            const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+            const topPx = (mins / SLOT_MINUTES) * ROW_HEIGHT;
+            const lineEl = document.createElement('div');
+            lineEl.setAttribute('data-now-line', 'true');
+            lineEl.style.top = `${topPx}px`;
+            lineEl.className = 'pointer-events-none absolute left-0 right-0 z-20 flex items-center';
+            lineEl.innerHTML = `
+              <span class="w-2.5 h-2.5 -ml-1.5 rounded-full bg-rose-600 shadow-xs shrink-0"></span>
+              <span class="w-full h-[2px] bg-rose-600 shadow-2xs"></span>
+            `;
+            dayCol.appendChild(lineEl);
+          }
+
+          gridBody.appendChild(dayCol);
+        });
+
+        renderStats(visibleDates);
+      }
+
+      function renderStats(visibleDates) {
+        let studySlots = 0;
+        let restSlots = 0;
+        let eventSlots = 0;
+        let pomoSum = 0;
+        let completedSum = 0;
+        let sleepSum = 0;
+
+        visibleDates.forEach((d) => {
+          const key = formatDateKey(d);
+          const slots = state.days[key] || [];
+          sleepSum += calculateDaySleep(key).hours;
+
+          slots.forEach((s) => {
+            if (!s) return;
+            const cat = PRESET_MAP[s.presetId]?.category || 'rest';
+            if (cat === 'study') studySlots += 1;
+            else if (cat === 'event') eventSlots += 1;
+            else if (cat !== 'sleep') restSlots += 1;
+
+            pomoSum += Number(s.pomo) || 0;
+            if (s.completed) completedSum += 1;
+          });
+        });
+
+        const studyHours = studySlots * 0.5;
+        const restHours = restSlots * 0.5;
+        const eventHours = eventSlots * 0.5;
+        const avgSleep = visibleDates.length > 0 ? sleepSum / visibleDates.length : TARGET_SLEEP_HOURS;
+
+        document.getElementById('statStudyHours').textContent = `${studyHours.toFixed(1)}h`;
+        document.getElementById('statStudySub').textContent = `${studySlots}枠（30分×${studySlots}）`;
+        document.getElementById('statPomoTotal').textContent = `${pomoSum} 回`;
+        document.getElementById('statCompletedSlots').textContent = `完了 ${completedSum} 枠`;
+        document.getElementById('statRestHours').textContent = `${restHours.toFixed(1)}h`;
+        document.getElementById('statEventHours').textContent = `剣道・予定 ${eventHours.toFixed(1)}h`;
+        document.getElementById('statSleepAvg').textContent = `${avgSleep.toFixed(1)}h`;
+
+        const badge = document.getElementById('statSleepBadge');
+        if (badge) {
+          if (avgSleep < 6.0) {
+            badge.textContent = '睡眠不足';
+            badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300';
+          } else if (avgSleep < 7.0) {
+            badge.textContent = 'やや短め';
+            badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300';
+          } else {
+            badge.textContent = '十分';
+            badge.className = 'text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300';
+          }
+        }
+      }
+
+      // =========================================================================
+      // Live Clock & Scroll To Current Time
+      // =========================================================================
+      let lastClockDateKey = '';
+      function updateLiveClock() {
+        const now = new Date();
+        const currentDateKey = formatDateKey(now);
+        if (lastClockDateKey && lastClockDateKey !== currentDateKey) renderCalendar();
+        lastClockDateKey = currentDateKey;
+        const dow = DAY_LABELS[now.getDay() === 0 ? 6 : now.getDay() - 1];
+        const disp = document.getElementById('liveClockDisplay');
+        if (disp) {
+          disp.textContent = `${now.getFullYear()}/${pad2(now.getMonth() + 1)}/${pad2(now.getDate())}(${dow}) ${pad2(now.getHours())}:${pad2(now.getMinutes())}:${pad2(now.getSeconds())}`;
+        }
+        const ROW_HEIGHT = calendarRowHeight;
+        const mins = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+        const topPx = (mins / SLOT_MINUTES) * ROW_HEIGHT;
+        document.querySelectorAll('[data-now-line="true"]').forEach((line) => {
+          line.style.top = `${topPx}px`;
+        });
+      }
+
+      function scrollToHour(hour) {
+        const area = document.getElementById('calendarScrollArea');
+        if (!area) return;
+        const safeHour = Math.max(0, Math.min(23, Number(hour) || 0));
+        const topPx = (safeHour * 60 / SLOT_MINUTES) * calendarRowHeight;
+        area.scrollTo({ top: Math.max(0, topPx - 24), behavior: 'smooth' });
+      }
+
+      function scrollToNow() {
+        const now = new Date();
+        const ROW_HEIGHT = calendarRowHeight;
+        const mins = now.getHours() * 60 + now.getMinutes();
+        const topPx = (mins / SLOT_MINUTES) * ROW_HEIGHT;
+        const area = document.getElementById('calendarScrollArea');
+        if (area) {
+          area.scrollTo({ top: Math.max(0, topPx - 140), behavior: 'smooth' });
+        }
+      }
+
+      // =========================================================================
+      // Modals: Add Task / +30m Block & Edit Slot
+      // =========================================================================
+      function openAddTaskModal(defaults = {}) {
+        if (defaults.dateKey && !isEditableDateKey(defaults.dateKey)) { notifyDateLocked(); return; }
+        const daySel = document.getElementById('addTaskDaySelect');
+        const startSel = document.getElementById('addTaskStartSelect');
+        const presetSel = document.getElementById('addTaskPresetSelect');
+        const countSel = document.getElementById('addTaskCountSelect');
+        const titleInp = document.getElementById('addTaskTitleInput');
+        const subjInp = document.getElementById('addTaskSubjectInput');
+        const noteInp = document.getElementById('addTaskNoteInput');
+
+        daySel.innerHTML = '';
+        for (let i = 0; i < 7; i++) {
+          const d = addDays(state.weekStart, i);
+          const key = formatDateKey(d);
+          if (!isEditableDateKey(key)) continue;
+          const dow = DAY_LABELS[d.getDay() === 0 ? 6 : d.getDay() - 1];
+          const opt = document.createElement('option');
+          opt.value = key;
+          opt.textContent = `${d.getMonth() + 1}/${d.getDate()}(${dow})`;
+          daySel.appendChild(opt);
+        }
+        const fallbackPastDate = Array.from(daySel.options).map((o) => o.value).at(-1) || '';
+        const requestedDate = defaults.dateKey || formatDateKey(state.weekStart);
+        daySel.value = isEditableDateKey(requestedDate) ? requestedDate : fallbackPastDate;
+        if (!daySel.value) { showToast('今週に編集可能な過去の日付がありません'); return; }
+
+        startSel.innerHTML = '';
+        for (let s = 0; s < SLOTS_PER_DAY; s++) {
+          const opt = document.createElement('option');
+          opt.value = String(s);
+          opt.textContent = slotIndexToTime(s);
+          startSel.appendChild(opt);
+        }
+        const now = new Date();
+        const curSlot = Math.min(SLOTS_PER_DAY - 1, Math.floor((now.getHours() * 60 + now.getMinutes()) / 30));
+        startSel.value = String(defaults.startSlot !== undefined ? defaults.startSlot : curSlot);
+
+        presetSel.innerHTML = '';
+        PRESETS.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.label;
+          presetSel.appendChild(opt);
+        });
+        const chosenPresetId = defaults.presetId || 'math_1a';
+        presetSel.value = chosenPresetId;
+        const pObj = PRESET_MAP[chosenPresetId] || PRESETS[0];
+
+        const requestedCount = Math.max(1, Math.min(SLOTS_PER_DAY, Number(defaults.count) || 1));
+        if (![...countSel.options].some((option) => Number(option.value) === requestedCount)) {
+          const option = document.createElement('option'); option.value = String(requestedCount); option.textContent = `${requestedCount}枠（${(requestedCount * 0.5).toFixed(1)}時間）`; countSel.appendChild(option);
+        }
+        countSel.value = String(requestedCount);
+        titleInp.value = defaults.title !== undefined ? defaults.title : pObj.defaultTitle;
+        subjInp.value = defaults.subject !== undefined ? defaults.subject : pObj.subject;
+        noteInp.value = defaults.note !== undefined ? defaults.note : pObj.note;
+
+        document.getElementById('addTaskModal').classList.remove('hidden');
+      }
+
+      function closeAddTaskModal() {
+        document.getElementById('addTaskModal').classList.add('hidden');
+      }
+
+      function openSlotModal(dateKey, slotIndex) {
+        if (!isEditableDateKey(dateKey)) { notifyDateLocked(); return; }
+        const slots = state.days[dateKey];
+        if (!slots || !slots[slotIndex]) return;
+        const slot = slots[slotIndex];
+        state.editingSlot = { dateKey, slotIndex };
+
+        const d = parseDateKey(dateKey);
+        const dow = DAY_LABELS[d.getDay() === 0 ? 6 : d.getDay() - 1];
+        document.getElementById('modalTimeBadge').textContent =
+          `${d.getMonth() + 1}/${d.getDate()}(${dow}) ${slotRangeLabel(slotIndex, 1)}（枠 #${slotIndex + 1}）`;
+
+        const chipsWrap = document.getElementById('modalPresetChips');
+        chipsWrap.innerHTML = '';
+        PRESETS.forEach((p) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `px-2 py-1 rounded-lg border text-[11px] font-semibold transition hover:brightness-95 ${p.chipClass}`;
+          b.textContent = p.label;
+          b.addEventListener('click', () => {
+            slot.presetId = p.id;
+            document.getElementById('slotTitleInput').value = p.defaultTitle;
+            document.getElementById('slotSubjectInput').value = p.subject;
+            document.getElementById('slotNotesInput').value = p.note;
+            document.getElementById('slotPomoInput').value = String(p.pomo);
+          });
+          chipsWrap.appendChild(b);
+        });
+
+        const preset = PRESET_MAP[slot.presetId] || PRESET_MAP.free_break;
+        document.getElementById('slotTitleInput').value = slot.title || preset.defaultTitle || '';
+        document.getElementById('slotSubjectInput').value = slot.subject || preset.subject || '';
+        document.getElementById('slotPomoInput').value = String(slot.pomo ?? preset.pomo ?? 0);
+        document.getElementById('slotNotesInput').value = slot.notes || preset.note || '';
+        document.getElementById('slotCompletedInput').checked = Boolean(slot.completed);
+
+        document.getElementById('slotModal').classList.remove('hidden');
+      }
+
+      function closeSlotModal() {
+        state.editingSlot = null;
+        document.getElementById('slotModal').classList.add('hidden');
+      }
+
+      // =========================================================================
+      // 25m / 5m Pomodoro Timer
+      // =========================================================================
+      function renderPomodoro() {
+        const badge = document.getElementById('pomoModeBadge');
+        const clock = document.getElementById('pomoClock');
+        const done = document.getElementById('pomoDoneCount');
+        const toggleBtn = document.getElementById('pomoToggleBtn');
+
+        const mins = Math.floor(state.pomo.secondsLeft / 60);
+        const secs = state.pomo.secondsLeft % 60;
+        if (clock) clock.textContent = `${pad2(mins)}:${pad2(secs)}`;
+        if (done) done.textContent = `${state.pomo.completedCount} 回`;
+        if (toggleBtn) toggleBtn.textContent = state.pomo.running ? '一時停止' : '開始';
+
+        if (badge) {
+          if (state.pomo.mode === 'focus') {
+            badge.textContent = '集中 25分';
+            badge.className = 'inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/60 dark:text-indigo-300';
+          } else {
+            badge.textContent = '休憩 5分';
+            badge.className = 'inline-block text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-900/60 dark:text-emerald-300';
+          }
+        }
+      }
+
+      function tickPomodoro() {
+        if (!state.pomo.running) return;
+        if (state.pomo.secondsLeft > 0) {
+          state.pomo.secondsLeft -= 1;
+          renderPomodoro();
+        } else {
+          if (state.pomo.mode === 'focus') {
+            state.pomo.completedCount += 1;
+            saveStateAutomatic();
+            showToast('25分集中完了！5分休憩に入ります');
+            state.pomo.mode = 'break';
+            state.pomo.secondsLeft = 5 * 60;
+          } else {
+            showToast('5分休憩終了！次の25分集中を始めましょう');
+            state.pomo.mode = 'focus';
+            state.pomo.secondsLeft = 25 * 60;
+          }
+          renderPomodoro();
+          renderStats(getVisibleDates());
+        }
+      }
+
+      // =========================================================================
+      // Event Bindings
+      // =========================================================================
+      function bindEvents() {
+        document.getElementById('showOverviewPageBtn')?.addEventListener('click', () => switchAppPage('overview'));
+        document.getElementById('showSchedulePageBtn')?.addEventListener('click', () => switchAppPage('schedule'));
+        document.getElementById('showBooksPageBtn')?.addEventListener('click', () => switchAppPage('books'));
+        document.getElementById('showRhythmsPageBtn')?.addEventListener('click', () => switchAppPage('rhythms'));
+        document.addEventListener('pointermove', (ev) => {
+          if (!calendarDragSelection || ev.pointerId !== calendarDragSelection.pointerId) return;
+          const hit = document.elementFromPoint(ev.clientX, ev.clientY)?.closest('[data-drop-date][data-drop-slot]');
+          if (!hit || hit.dataset.dropDate !== calendarDragSelection.dateKey) return;
+          const next = Number(hit.dataset.dropSlot);
+          if (!Number.isInteger(next)) return;
+          calendarDragSelection.end = next;
+          calendarDragSelection.moved = calendarDragSelection.moved || Math.abs(next - calendarDragSelection.start) > 0;
+          const { dayCol, start, end } = calendarDragSelection;
+          let preview = dayCol.querySelector('.calendar-range-preview');
+          if (!preview) { preview = document.createElement('div'); preview.className = 'calendar-range-preview'; dayCol.appendChild(preview); }
+          const first = Math.min(start, end), last = Math.max(start, end);
+          preview.style.top = `${first * calendarRowHeight + 2}px`;
+          preview.style.height = `${(last - first + 1) * calendarRowHeight - 4}px`;
+          preview.innerHTML = `<span>${slotIndexToTime(first)} – ${slotIndexToTime(last + 1)}</span>`;
+        });
+        document.addEventListener('pointerup', (ev) => {
+          if (!calendarDragSelection || ev.pointerId !== calendarDragSelection.pointerId) return;
+          const selection = calendarDragSelection;
+          calendarDragSelection = null;
+          selection.dayCol.querySelector('.calendar-range-preview')?.remove();
+          if (!selection.moved) return;
+          suppressCalendarClickUntil = Date.now() + 450;
+          const first = Math.min(selection.start, selection.end);
+          const count = Math.min(SLOTS_PER_DAY - first, Math.abs(selection.end - selection.start) + 1);
+          openAddTaskModal({ dateKey: selection.dateKey, startSlot: first, count });
+        });
+        const heightRange = document.getElementById('slotHeightRange'); const heightValue = document.getElementById('slotHeightValue');
+        if (heightRange) { heightRange.value = String(calendarRowHeight); if (heightValue) heightValue.textContent = `${calendarRowHeight}px`; heightRange.addEventListener('input', () => { calendarRowHeight = Number(heightRange.value); localStorage.setItem(STORAGE_KEY + '_row_height', String(calendarRowHeight)); if (heightValue) heightValue.textContent = `${calendarRowHeight}px`; renderCalendar(); }); }
+        document.getElementById('slotHeightResetBtn')?.addEventListener('click', () => { calendarRowHeight = 28; localStorage.setItem(STORAGE_KEY + '_row_height', '28'); if (heightRange) heightRange.value = '28'; if (heightValue) heightValue.textContent = '28px'; renderCalendar(); });
+        const palette = document.getElementById('appPaletteArea');
+        const paletteToggle = document.getElementById('togglePaletteBtn');
+        paletteToggle?.addEventListener('click', () => {
+          const collapsed = palette?.classList.toggle('palette-collapsed') || false;
+          paletteToggle.textContent = collapsed ? '教材欄を表示' : '教材欄を隠す';
+          paletteToggle.setAttribute('aria-expanded', String(!collapsed));
+        });
+        document.querySelectorAll('[data-jump-hour]').forEach((btn) => btn.addEventListener('click', () => scrollToHour(btn.getAttribute('data-jump-hour'))));
+        const editor = document.getElementById('customItemEditor');
+        let editorMode = '';
+        const openCustomEditor = (mode) => {
+          editorMode = mode; editor?.classList.remove('hidden');
+          const title = document.getElementById('customItemEditorTitle');
+          const subject = document.getElementById('customBookSubject');
+          const name = document.getElementById('customItemName');
+          if (title) title.textContent = mode === 'book' ? '参考書・教材を追加' : '生活・学習リズムを保存';
+          subject?.classList.toggle('hidden', mode !== 'book');
+          if (name) { name.value = ''; name.placeholder = mode === 'book' ? '参考書名' : 'リズム名'; name.focus(); }
+        };
+        document.getElementById('addBookBtn')?.addEventListener('click', () => openCustomEditor('book'));
+        const openRhythmEditor = () => { const box = document.getElementById('customItemEditorRhythm'); box?.classList.remove('hidden'); const input = document.getElementById('customRhythmName'); if (input) { input.value = ''; input.focus(); } };
+        document.getElementById('saveCurrentRhythmBtn')?.addEventListener('click', openRhythmEditor);
+        document.getElementById('cancelCustomRhythmBtn')?.addEventListener('click', () => document.getElementById('customItemEditorRhythm')?.classList.add('hidden'));
+        document.getElementById('saveCustomRhythmBtn')?.addEventListener('click', () => { const input = document.getElementById('customRhythmName'); const name = (input?.value || '').trim(); if (!name) { showToast('リズム名を入力してください'); return; } saveCurrentRhythm(name); document.getElementById('customItemEditorRhythm')?.classList.add('hidden'); renderManagementLists(); });
+        document.getElementById('cancelCustomItemBtn')?.addEventListener('click', () => editor?.classList.add('hidden'));
+        document.getElementById('saveCustomItemBtn')?.addEventListener('click', () => {
+          const name = (document.getElementById('customItemName')?.value || '').trim();
+          if (!name) { showToast('名前を入力してください'); return; }
+          if (editorMode === 'book') {
+            const subject = document.getElementById('customBookSubject')?.value || 'その他';
+            const colorMap = { '数学':['bg-blue-100 text-blue-950 border-blue-400','bg-blue-100/90 text-blue-950 border-l-4 border-blue-700'], '英語':['bg-fuchsia-100 text-fuchsia-950 border-fuchsia-400','bg-fuchsia-100/90 text-fuchsia-950 border-l-4 border-fuchsia-700'], '国語':['bg-lime-100 text-lime-950 border-lime-500','bg-lime-100/90 text-lime-950 border-l-4 border-lime-700'], '理科':['bg-orange-100 text-orange-950 border-orange-400','bg-orange-100/90 text-orange-950 border-l-4 border-orange-700'], '地理':['bg-yellow-100 text-yellow-950 border-yellow-500','bg-yellow-100/90 text-yellow-950 border-l-4 border-yellow-700'], '政治・経済':['bg-rose-100 text-rose-950 border-rose-400','bg-rose-100/90 text-rose-950 border-l-4 border-rose-700'], '情報Ⅰ':['bg-slate-200 text-slate-950 border-slate-500','bg-slate-200/90 text-slate-950 border-l-4 border-slate-700'], 'その他':['bg-teal-100 text-teal-950 border-teal-400','bg-teal-100/90 text-teal-950 border-l-4 border-teal-700'] }; const color = colorMap[subject] || colorMap['その他'];
+            const addedBook = { id: `custom_book_${Date.now()}`, label: name, subject, defaultTitle: name, pomo: 1, category: 'study', note: '追加した参考書', chipClass: color[0], blockClass: color[1] };
+            appMeta.customBooks = [...(appMeta.customBooks || []), addedBook];
+            PRESET_MAP[addedBook.id] = addedBook;
+            saveAppMeta(); renderPalette(); showToast('参考書を追加しました');
+          } else {
+            const dateKey = formatDateKey(getVisibleDates()[0]);
+            const slots = (state.days[dateKey] || buildDayFromRhythm(dateKey)).map((slot) => ({ ...slot, completed: false, locked: false }));
+            appMeta.customRhythms = [...(appMeta.customRhythms || []), { id: `custom_rhythm_${Date.now()}`, name, slots }];
+            saveAppMeta(); refreshCustomRhythmOptions(); renderManagementLists();
+            const select = document.getElementById('rhythmPresetSelect'); if (select) select.value = appMeta.customRhythms.at(-1).id;
+            showToast('現在表示中の曜日の予定をリズムとして保存しました');
+          }
+          editor?.classList.add('hidden');
+        });
+        const tocPanel = document.getElementById('tocImportPanel');
+        document.getElementById('toggleTocImportBtn')?.addEventListener('click', () => { tocPanel?.classList.toggle('hidden'); renderManagementLists(); });
+        document.getElementById('cancelTocImportBtn')?.addEventListener('click', () => tocPanel?.classList.add('hidden'));
+        document.getElementById('copyGeminiPromptBtn')?.addEventListener('click', async () => {
+          const prompt = '添付した参考書の目次画像を読み取り、画像に実際に写っている章・節・項目だけを抽出してください。内容を推測・補完せず、上から順に1行につき1項目で出力してください。章タイトルと節タイトルの階層が分かるように、章は「第1章」、節は「1-1」のような表記を残してください。ページ番号は項目名の後ろに「（p.12）」の形式で付けてください。前置きや解説は不要で、目次項目だけを出力してください。読めない箇所は「[判読不可]」としてください。';
+          try { await navigator.clipboard.writeText(prompt); document.getElementById('geminiPromptCopyStatus').textContent = '指示文をコピーしました'; }
+          catch { const box = document.createElement('textarea'); box.value = prompt; document.body.append(box); box.select(); document.execCommand('copy'); box.remove(); document.getElementById('geminiPromptCopyStatus').textContent = '指示文をコピーしました'; }
+        });
+        document.getElementById('saveTocImportBtn')?.addEventListener('click', () => {
+          const bookId = document.getElementById('tocImportBookSelect')?.value;
+          const raw = (document.getElementById('tocImportText')?.value || '').trim();
+          if (!bookId || !raw) { showToast('参考書とGeminiの回答を確認してください'); return; }
+          const lines = raw.split(/\r?\n/).map(x => x.trim()).filter(Boolean)
+            .filter(x => !/^(目次|contents|table of contents|以下が|抽出結果|章・節一覧)/i.test(x))
+            .map(x => x.replace(/^(?:[-*・●▪︎]+\s*)/, '').replace(/^\d+[.)、]\s*/, '').trim())
+            .filter(x => x && !/^ページ\s*\d+$/i.test(x));
+          const unique = [...new Set(lines)];
+          if (!unique.length) { showToast('目次項目を読み取れませんでした'); return; }
+          if (appMeta.bookProgress?.[bookId]?.chapters?.length && !confirm('既存の目次を新しい内容に置き換えます。現在の完了チェックも初期化されます。続けますか？')) return;
+          appMeta.bookProgress = appMeta.bookProgress || {};
+          appMeta.bookProgress[bookId] = { chapters: unique.map(title => ({ title, done: false })), updatedAt: Date.now() };
+          saveAppMeta(); renderManagementLists();
+          document.getElementById('tocImportText').value = '';
+          tocPanel?.classList.add('hidden');
+          showToast(`${unique.length}項目の目次を登録しました`);
+        });
+        document.getElementById('undoActionBtn')?.addEventListener('click', undoLastAction);
+        document.getElementById('saveGoalBtn')?.addEventListener('click', () => {
+          const value = Number(document.getElementById('weeklyGoalInput')?.value);
+          if (!Number.isFinite(value) || value < 1 || value > 168) { showToast('目標は1〜168時間で設定してください'); return; }
+          appMeta.weeklyGoalHours = value; saveAppMeta(); renderDashboard(); showToast('週間学習目標を保存しました');
+        });
+        document.getElementById('downloadBackupBtn')?.addEventListener('click', downloadBackup);
+        document.getElementById('thisWeekBtn')?.addEventListener('click', () => {
+          state.weekStart = getMondayOfWeek(new Date());
+          ensureWeekDays(state.weekStart);
+          saveStateAutomatic();
+          renderAll();
+          showToast('今週の表示に移動しました');
+        });
+
+        document.getElementById('prevWeekBtn')?.addEventListener('click', () => {
+          state.weekStart = addDays(state.weekStart, -7);
+          ensureWeekDays(state.weekStart);
+          saveStateAutomatic();
+          renderAll();
+        });
+
+        document.getElementById('nextWeekBtn')?.addEventListener('click', () => {
+          state.weekStart = addDays(state.weekStart, 7);
+          ensureWeekDays(state.weekStart);
+          saveStateAutomatic();
+          renderAll();
+        });
+
+        document.getElementById('scrollToNowBtn')?.addEventListener('click', scrollToNow);
+
+        document.querySelectorAll('.span-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.span = Number(btn.getAttribute('data-span')) || 7;
+            saveStateAutomatic();
+            renderCalendar();
+          });
+        });
+
+        // Copy shareable #sync= URL
+        document.getElementById('copySyncUrlBtn')?.addEventListener('click', () => {
+          saveStateAutomatic();
+          const url = window.location.href;
+          const temp = document.createElement('input');
+          temp.value = url;
+          document.body.appendChild(temp);
+          temp.select();
+          try {
+            document.execCommand('copy');
+            showToast('共有URLをコピーしました（別端末で開くと同期されます）');
+          } catch (e) {
+            showToast('URLのコピーに失敗しました');
+          }
+          document.body.removeChild(temp);
+        });
+
+        // Theme toggle
+        document.getElementById('themeToggleBtn')?.addEventListener('click', () => {
+          state.dark = !state.dark;
+          applyTheme();
+          saveStateAutomatic();
+        });
+
+        // Rhythm presets & Auto gap adjustment
+        document.getElementById('applyRhythmBtn')?.addEventListener('click', () => {
+          const rId = document.getElementById('rhythmPresetSelect')?.value || 'weekday_0530_25_5';
+          applyRhythmToVisibleDays(rId);
+        });
+
+        document.getElementById('autoAdjustGapsBtn')?.addEventListener('click', () => {
+          autoAdjustGapsOnVisibleDays();
+        });
+
+        document.getElementById('resetWeekBtn')?.addEventListener('click', () => {
+          for (let i = 0; i < 7; i++) {
+            const key = formatDateKey(addDays(state.weekStart, i));
+            state.days[key] = buildDayFromRhythm(key, 'auto', state.events);
+          }
+          saveStateAutomatic();
+          renderAll();
+          showToast('初期リズムに戻して自動保存しました');
+        });
+
+        // Add task & +30m block modal
+        document.getElementById('openAddTaskBtn')?.addEventListener('click', () => openAddTaskModal());
+        document.getElementById('quickAdd30mBtn')?.addEventListener('click', () => {
+          const now = new Date();
+          const curSlot = Math.min(SLOTS_PER_DAY - 1, Math.floor((now.getHours() * 60 + now.getMinutes()) / 30));
+          openAddTaskModal({
+            dateKey: formatDateKey(state.weekStart),
+            startSlot: curSlot,
+            count: 1,
+            presetId: 'math_1a',
+          });
+        });
+
+        document.getElementById('addTaskPresetSelect')?.addEventListener('change', (ev) => {
+          const p = PRESET_MAP[ev.target.value];
+          if (!p) return;
+          document.getElementById('addTaskTitleInput').value = p.defaultTitle;
+          document.getElementById('addTaskSubjectInput').value = p.subject;
+          document.getElementById('addTaskNoteInput').value = p.note;
+        });
+
+        document.getElementById('closeAddTaskModalBtn')?.addEventListener('click', closeAddTaskModal);
+        document.getElementById('cancelAddTaskBtn')?.addEventListener('click', closeAddTaskModal);
+
+        document.getElementById('addTaskForm')?.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const dateKey = document.getElementById('addTaskDaySelect').value;
+          const startIdx = Number(document.getElementById('addTaskStartSelect').value);
+          const count = Math.max(1, Number(document.getElementById('addTaskCountSelect').value) || 1);
+          const presetId = document.getElementById('addTaskPresetSelect').value;
+          const title = document.getElementById('addTaskTitleInput').value.trim();
+          const subject = document.getElementById('addTaskSubjectInput').value.trim();
+          const note = document.getElementById('addTaskNoteInput').value.trim();
+          if (!isEditableDateKey(dateKey)) { notifyDateLocked(); closeAddTaskModal(); return; }
+
+          if (!Array.isArray(state.days[dateKey])) {
+            state.days[dateKey] = buildDayFromRhythm(dateKey, 'auto', state.events);
+          }
+
+          let added = 0;
+          for (let offset = 0; offset < count && startIdx + offset < SLOTS_PER_DAY; offset++) {
+            const idx = startIdx + offset;
+            if (!state.days[dateKey][idx].locked) {
+              state.days[dateKey][idx] = makeSlot(presetId, { title, subject, notes: note });
+              added += 1;
+            }
+          }
+
+          saveStateAutomatic();
+          renderAll();
+          closeAddTaskModal();
+          showToast(`${added}枠（${added * 30}分）を追加して自動保存しました`);
+        });
+
+        // クイック操作ボタンを週間表へドラッグして実行できるようにする。
+        const quickDragActions = {
+          moveUpBtn: ['moveUp', '30分上へ'],
+          moveDownBtn: ['moveDown', '30分下へ'],
+          duplicateNextBtn: ['duplicateNext', '次枠へ複製'],
+          shiftPlus30Btn: ['shiftPlus30', '以降+30分'],
+          shiftPlus60Btn: ['shiftPlus60', '以降+60分'],
+          clearSlotBtn: ['clear', '空欄にする'],
+        };
+        Object.entries(quickDragActions).forEach(([id, config]) => {
+          const button = document.getElementById(id);
+          if (!button || button.dataset.quickDragBound) return;
+          button.dataset.quickDragBound = '1';
+          button.draggable = true;
+          button.classList.add('cursor-grab', 'active:cursor-grabbing');
+          const payload = { type: 'quickAction', action: config[0] };
+          button.addEventListener('dragstart', (ev) => {
+            activeDrag = payload;
+            if (ev.dataTransfer) { ev.dataTransfer.effectAllowed = 'move'; ev.dataTransfer.setData('text/plain', config[0]); }
+            closeSlotModal();
+          });
+          button.addEventListener('dragend', () => { activeDrag = null; clearDropHover(); });
+          button.addEventListener('touchstart', (ev) => {
+            handleTouchStart(ev, payload, config[1]);
+            closeSlotModal();
+          }, { passive: true });
+          button.addEventListener('touchmove', handleTouchMove, { passive: true });
+          button.addEventListener('touchend', handleTouchEnd);
+          button.title = '週間表の枠へドラッグして実行';
+        });
+
+        // Slot modal quick actions & save
+        document.getElementById('closeModalBtn')?.addEventListener('click', closeSlotModal);
+        document.getElementById('cancelSlotBtn')?.addEventListener('click', closeSlotModal);
+
+        document.getElementById('slotForm')?.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          if (!state.editingSlot) return;
+          const { dateKey, slotIndex } = state.editingSlot;
+          const slot = state.days[dateKey]?.[slotIndex];
+          if (!slot) return;
+
+          slot.title = document.getElementById('slotTitleInput').value.trim();
+          slot.subject = document.getElementById('slotSubjectInput').value.trim();
+          slot.pomo = Math.max(0, Number(document.getElementById('slotPomoInput').value) || 0);
+          slot.notes = document.getElementById('slotNotesInput').value.trim();
+          slot.completed = document.getElementById('slotCompletedInput').checked;
+
+          saveStateAutomatic();
+          renderAll();
+          closeSlotModal();
+          showToast('変更を反映して自動保存しました');
+        });
+
+        document.getElementById('clearSlotBtn')?.addEventListener('click', () => {
+          if (!state.editingSlot) return;
+          const { dateKey, slotIndex } = state.editingSlot;
+          if (state.days[dateKey]?.[slotIndex]) {
+            state.days[dateKey][slotIndex] = makeSlot('free_break', { title: '', subject: '', pomo: 0 });
+            saveStateAutomatic();
+            renderAll();
+            closeSlotModal();
+            showToast('30分枠を空欄にしました');
+          }
+        });
+
+        document.getElementById('moveUpBtn')?.addEventListener('click', () => {
+          if (!state.editingSlot) return;
+          const { dateKey, slotIndex } = state.editingSlot;
+          if (slotIndex <= 0) return;
+          const arr = state.days[dateKey];
+          const tmp = arr[slotIndex - 1];
+          arr[slotIndex - 1] = arr[slotIndex];
+          arr[slotIndex] = tmp;
+          saveStateAutomatic();
+          renderAll();
+          openSlotModal(dateKey, slotIndex - 1);
+          showToast('30分上へ移動しました');
+        });
+
+        document.getElementById('moveDownBtn')?.addEventListener('click', () => {
+          if (!state.editingSlot) return;
+          const { dateKey, slotIndex } = state.editingSlot;
+          if (slotIndex >= SLOTS_PER_DAY - 1) return;
+          const arr = state.days[dateKey];
+          const tmp = arr[slotIndex + 1];
+          arr[slotIndex + 1] = arr[slotIndex];
+          arr[slotIndex] = tmp;
+          saveStateAutomatic();
+          renderAll();
+          openSlotModal(dateKey, slotIndex + 1);
+          showToast('30分下へ移動しました');
+        });
+
+        document.getElementById('duplicateNextBtn')?.addEventListener('click', () => {
+          if (!state.editingSlot) return;
+          const { dateKey, slotIndex } = state.editingSlot;
+          if (slotIndex >= SLOTS_PER_DAY - 1) return;
+          const arr = state.days[dateKey];
+          arr[slotIndex + 1] = { ...arr[slotIndex], completed: false };
+          saveStateAutomatic();
+          renderAll();
+          showToast('次の30分枠へ複製しました');
+        });
+
+        function shiftSlots(count) {
+          if (!state.editingSlot) return;
+          const { dateKey, slotIndex } = state.editingSlot;
+          const arr = state.days[dateKey];
+          if (!arr) return;
+          const copy = arr.map((s) => ({ ...s }));
+          for (let idx = SLOTS_PER_DAY - 1; idx >= slotIndex + count; idx--) {
+            if (!arr[idx].locked) {
+              arr[idx] = { ...copy[idx - count] };
+            }
+          }
+          for (let idx = slotIndex; idx < Math.min(SLOTS_PER_DAY, slotIndex + count); idx++) {
+            if (!arr[idx].locked) {
+              arr[idx] = makeSlot('free_break', { title: '調整・休憩枠', subject: '休憩・自由時間', pomo: 0 });
+            }
+          }
+          saveStateAutomatic();
+          renderAll();
+          closeSlotModal();
+          showToast(`以降を${count * 30}分後ろへずらしました`);
+        }
+
+        document.getElementById('shiftPlus30Btn')?.addEventListener('click', () => shiftSlots(1));
+        document.getElementById('shiftPlus60Btn')?.addEventListener('click', () => shiftSlots(2));
+
+        document.getElementById('startPomoForSlotBtn')?.addEventListener('click', () => {
+          state.pomo.mode = 'focus';
+          state.pomo.secondsLeft = 25 * 60;
+          state.pomo.running = true;
+          renderPomodoro();
+          closeSlotModal();
+          showToast('25分集中タイマーを開始しました');
+        });
+
+        // ICS / CSV / JSON Import Modal
+        const importModal = document.getElementById('importModal');
+        document.getElementById('openImportModalBtn')?.addEventListener('click', () => {
+          importModal.classList.remove('hidden');
+        });
+        document.getElementById('closeImportModalBtn')?.addEventListener('click', () => {
+          importModal.classList.add('hidden');
+        });
+        document.getElementById('cancelImportModalBtn')?.addEventListener('click', () => {
+          importModal.classList.add('hidden');
+        });
+
+        document.getElementById('loadSampleEventsBtn')?.addEventListener('click', () => {
+          document.getElementById('calImportTextarea').value = JSON.stringify(DEFAULT_EVENTS, null, 2);        });
+
+        document.getElementById('calFileInput')?.addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            document.getElementById('calImportTextarea').value = String(reader.result || '');
+          };
+          reader.readAsText(file);
+          ev.target.value = '';
+        });
+
+        document.getElementById('applyCalImportBtn')?.addEventListener('click', () => {
+          const raw = document.getElementById('calImportTextarea').value;
+          try {
+            const parsed = parseCalendarText(raw);
+            if (!parsed || parsed.length === 0) {
+              showToast('取り込める予定が見つかりませんでした');
+              return;
+            }
+            state.events = parsed;
+            const dates = new Set(parsed.map((e) => e.date));
+            dates.forEach((dKey) => {
+              const slots = state.days[dKey] || buildDayFromRhythm(dKey, 'auto', state.events);
+              parsed.filter((e) => !e.allDay && e.date === dKey).forEach((evItem) => {
+                const sIdx = timeToSlotFloor(evItem.start);
+                const eIdx = Math.max(sIdx + 1, timeToSlotCeil(evItem.end));
+                for (let k = sIdx; k < eIdx && k < SLOTS_PER_DAY; k++) {
+                  slots[k] = makeSlot('event_kendo', {
+                    title: evItem.title,
+                    subject: evItem.subject || '剣道・予定',
+                    notes: evItem.note || '取込予定',
+                    pomo: 0,
+                    locked: true,
+                  });
+                }
+              });
+              state.days[dKey] = slots;
+            });
+            saveStateAutomatic();
+            renderAll();
+            importModal.classList.add('hidden');
+            showToast(`${parsed.length}件の予定を反映して自動保存しました`);
+          } catch (err) {
+            console.error('取込エラー:', err);
+            showToast('ICS / CSV / JSON の形式を確認してください');
+          }
+        });
+
+        // JSON Export / Import
+        document.getElementById('exportJsonBtn')?.addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify({
+            weekStartKey: formatDateKey(state.weekStart),
+            events: state.events,
+            days: state.days,
+            exportedAt: new Date().toISOString(),
+          }, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `schedule-30m-${formatDateKey(state.weekStart)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast('JSONバックアップを保存しました');
+        });
+
+        document.getElementById('importJsonInput')?.addEventListener('change', (ev) => {
+          const file = ev.target.files && ev.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(String(reader.result || '{}'));
+              if (data.version === 2 && data.schedule) {
+                applyParsedPayload(data.schedule);
+                if (data.meta && typeof data.meta === 'object') { appMeta = { ...appMeta, ...data.meta }; saveAppMeta(); }
+                lastUndoSnapshot = serializeCoreState();
+                saveStateAutomatic(); renderAll(); showToast('バックアップを復元しました');
+                return;
+              }
+              if (data.days && typeof data.days === 'object') {
+                state.days = { ...state.days, ...data.days };
+              }
+              if (Array.isArray(data.events)) {
+                state.events = data.events;
+              }
+              if (data.weekStartKey) {
+                state.weekStart = getMondayOfWeek(parseDateKey(data.weekStartKey));
+              }
+              saveStateAutomatic();
+              renderAll();
+              showToast('JSONを読み込みました');
+            } catch (err) {
+              console.error('JSON読込エラー:', err);
+              showToast('JSONの読み込みに失敗しました');
+            }
+          };
+          reader.readAsText(file);
+          ev.target.value = '';
+        });
+
+        // Pomodoro controls
+        document.getElementById('pomoToggleBtn')?.addEventListener('click', () => {
+          state.pomo.running = !state.pomo.running;
+          renderPomodoro();
+        });
+        document.getElementById('pomoPhaseBtn')?.addEventListener('click', () => {
+          state.pomo.running = false;
+          if (state.pomo.mode === 'focus') {
+            state.pomo.mode = 'break';
+            state.pomo.secondsLeft = 5 * 60;
+          } else {
+            state.pomo.mode = 'focus';
+            state.pomo.secondsLeft = 25 * 60;
+          }
+          renderPomodoro();
+        });
+        document.getElementById('pomoResetBtn')?.addEventListener('click', () => {
+          state.pomo.running = false;
+          state.pomo.secondsLeft = state.pomo.mode === 'focus' ? 25 * 60 : 5 * 60;
+          renderPomodoro();
+        });
+      }
+
+      // 睡眠ブロックの上下端をドラッグして、30分単位で長さを変更する。
+      if (!document.documentElement.dataset.sleepResizeBound) {
+        document.documentElement.dataset.sleepResizeBound = '1';
+        document.addEventListener('pointermove', (ev) => {
+          if (!sleepResizeState) return;
+          if (!isEditableDateKey(sleepResizeState.dateKey)) { notifyDateLocked(); sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove(); sleepResizeState = null; document.body.style.cursor = ''; return; }
+          const r = sleepResizeState.dayCol.getBoundingClientRect();
+          const rowHeight = r.height / SLOTS_PER_DAY;
+          const rawBoundary = Math.round((ev.clientY - r.top) / rowHeight);
+          const boundary = Math.max(0, Math.min(SLOTS_PER_DAY, rawBoundary));
+          const previewStart = sleepResizeState.edge === 'start' ? boundary : sleepResizeState.start;
+          const previewEnd = sleepResizeState.edge === 'end' ? boundary : sleepResizeState.end;
+          let preview = sleepResizeState.dayCol.querySelector('.sleep-resize-preview');
+          if (!preview) { preview = document.createElement('div'); preview.className = 'sleep-resize-preview'; preview.style.cssText = 'position:absolute;left:2px;right:2px;z-index:30;pointer-events:none;border:2px dashed #4f46e5;background:rgba(99,102,241,.20);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#312e81;font-size:11px;font-weight:800;'; sleepResizeState.dayCol.appendChild(preview); }
+          const top = Math.min(previewStart, previewEnd) * rowHeight + 1;
+          const height = Math.max(10, Math.abs(previewEnd - previewStart) * rowHeight - 2);
+          preview.style.top = `${top}px`; preview.style.height = `${height}px`;
+          const fmt = (n) => `${String(Math.floor(n / 2)).padStart(2,'0')}:${n % 2 ? '30' : '00'}`;
+          preview.textContent = `${fmt(Math.min(previewStart, previewEnd))}〜${fmt(Math.max(previewStart, previewEnd))}（${(Math.abs(previewEnd-previewStart)*0.5).toFixed(1)}時間）`;
+          const slots = state.days[sleepResizeState.dateKey];
+          if (!slots) return;
+          const { start, end, edge } = sleepResizeState;
+          const sleepSlot = () => makeSlot('sleep', { title: '睡眠', subject: '睡眠' });
+          const freeSlot = () => makeSlot('free_break', { title: '', subject: '', pomo: 0 });
+          if (edge === 'start') {
+            if (boundary < start) {
+              for (let i = boundary; i < start; i++) {
+                if (slots[i]?.locked || (slots[i]?.title && slots[i]?.presetId !== 'sleep' && slots[i]?.subject !== '睡眠')) return;
+              }
+              for (let i = boundary; i < start; i++) slots[i] = sleepSlot();
+            } else if (boundary > start) {
+              for (let i = start; i < Math.min(boundary, end); i++) slots[i] = freeSlot();
+            }
+          } else {
+            if (boundary > end) {
+              for (let i = end; i < boundary; i++) {
+                if (slots[i]?.locked || (slots[i]?.title && slots[i]?.presetId !== 'sleep' && slots[i]?.subject !== '睡眠')) return;
+              }
+              for (let i = end; i < boundary; i++) slots[i] = sleepSlot();
+            } else if (boundary < end) {
+              for (let i = Math.max(start, boundary); i < end; i++) slots[i] = freeSlot();
+            }
+          }
+          sleepResizeState.edge === 'start' ? sleepResizeState.start = boundary : sleepResizeState.end = boundary;
+        });
+        document.addEventListener('pointerup', () => {
+          if (!sleepResizeState) return;
+          sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove();
+          sleepResizeState = null;
+          document.body.style.cursor = '';
+          saveStateAutomatic();
+          renderAll();
+          showToast('睡眠時間を変更して保存しました');
+        });
+        document.addEventListener('pointercancel', () => {
+          if (!sleepResizeState) return;
+          sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove();
+          sleepResizeState = null;
+          document.body.style.cursor = '';
+          saveStateAutomatic(); renderAll();
+        });
+      }
+
+      function switchAppPage(page) {
+        document.body.classList.toggle('show-schedule-page', page === 'schedule');
+        const pages = { overview: 'overviewPage', schedule: 'schedulePage', books: 'booksPage', rhythms: 'rhythmsPage' };
+        Object.entries(pages).forEach(([key, id]) => { const el = document.getElementById(id); if (el) el.hidden = key !== page; });
+        const buttons = { overview: 'showOverviewPageBtn', schedule: 'showSchedulePageBtn', books: 'showBooksPageBtn', rhythms: 'showRhythmsPageBtn' };
+        Object.entries(buttons).forEach(([key, id]) => { const btn = document.getElementById(id); if (!btn) return; btn.className = key === page ? 'page-switch-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white' : 'page-switch-btn px-3 sm:px-4 py-2 rounded-xl text-xs font-semibold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'; });
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+
+      function renderAll() {
+        renderPalette();
+        renderCalendar();
+        renderPomodoro();
+        renderDashboard();
+        updateLiveClock();
+      }
+
+      // =========================================================================
+      // Boot
+      // =========================================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        loadAppMeta();
+        loadStateOnBoot();
+        lastUndoSnapshot = serializeCoreState();
+        createAutomaticBackup(true);
+        applyTheme();
+        bindEvents();
+        switchAppPage('overview');
+        renderAll();
+        lastClockDateKey = formatDateKey(new Date());
+        scrollToNow();
+
+        setInterval(updateLiveClock, 1000);
+        setInterval(tickPomodoro, 1000);
+        backupTimer = setInterval(() => createAutomaticBackup(false), 60 * 1000);
+      });
+
+      // Firebase cloud sync (localStorage remains the primary offline cache)
+      const firebaseConfig = {
+        apiKey: "AIzaSyDBL_3sG8XYi47ovMyGE0MFozUIWa4QkHY",
+        authDomain: "stady-60958.firebaseapp.com",
+        projectId: "stady-60958",
+        storageBucket: "stady-60958.firebasestorage.app",
+        messagingSenderId: "1030369945936",
+        appId: "1:1030369945936:web:33434fbaef0450c9df6455",
+        measurementId: "G-485Y5CNWD2"
+      };
+      let cloudAuth = null, cloudDb = null, cloudUser = null, cloudSaveTimer = null;
+      function setCloudStatus(message) {
+        const el = document.getElementById('cloudSyncStatus');
+        if (el) el.textContent = message;
+      }
+      function ensureCloudPanel() {
+        if (document.getElementById('cloudSyncPanel')) return;
+        const panel = document.createElement('div');
+        panel.id = 'cloudSyncPanel';
+        panel.style.cssText = 'position:fixed;right:14px;bottom:14px;z-index:9999;background:#fff;color:#1e293b;border:1px solid #cbd5e1;border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px #0f172a22;font:12px system-ui;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 28px)';
+        panel.innerHTML = '<span id="cloudSyncStatus">クラウド同期：未接続</span><button id="cloudSignInBtn" type="button" style="background:#4f46e5;color:white;border:0;border-radius:9px;padding:8px 10px;font-weight:700">Googleで同期</button><button id="cloudSignOutBtn" type="button" hidden style="background:#e2e8f0;border:0;border-radius:9px;padding:8px 10px">ログアウト</button>';
+        document.body.appendChild(panel);
+        document.getElementById('cloudSignInBtn').addEventListener('click', async () => {
+          try {
+            const provider = new firebase.auth.GoogleAuthProvider();
+            await cloudAuth.signInWithPopup(provider);
+          } catch (e) { console.error(e); setCloudStatus('ログイン失敗：Firebase設定を確認'); }
+        });
+        document.getElementById('cloudSignOutBtn').addEventListener('click', () => cloudAuth.signOut());
+      }
+      function currentLocalPayload() {
+        try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; }
+      }
+      async function syncCloudOnLogin(user) {
+        const ref = cloudDb.collection('users').doc(user.uid).collection('planner').doc('state');
+        setCloudStatus('クラウドデータを確認中…');
+        try {
+          const snap = await ref.get();
+          const local = currentLocalPayload();
+          if (snap.exists) {
+            const remote = snap.data().payload;
+            const localTime = Number(local?.savedAt || 0);
+            const remoteTime = Number(remote?.savedAt || 0);
+            if (remote && remoteTime > localTime) {
+              if (applyParsedPayload(remote)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(remote));
+                renderAll();
+              }
+            } else if (local) {
+              await ref.set({ payload: local, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+            }
+          } else if (local) {
+            await ref.set({ payload: local, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+          }
+          setCloudStatus('同期中：' + (user.displayName || user.email || 'Googleアカウント'));
+        } catch (e) {
+          console.error('Firestore同期エラー:', e);
+          setCloudStatus('同期エラー：Firestoreルール等を確認');
+        }
+      }
+      function queueCloudSave() {
+        if (!cloudUser || !cloudDb) return;
+        clearTimeout(cloudSaveTimer);
+        cloudSaveTimer = setTimeout(async () => {
+          const payload = currentLocalPayload();
+          if (!payload) return;
+          try {
+            await cloudDb.collection('users').doc(cloudUser.uid).collection('planner').doc('state')
+              .set({ payload, updatedAt: firebase.firestore.FieldValue.serverTimestamp() });
+            setCloudStatus('同期済み：' + (cloudUser.displayName || cloudUser.email || 'Googleアカウント'));
+          } catch (e) { console.error('クラウド保存エラー:', e); setCloudStatus('保存失敗：接続を確認'); }
+        }, 900);
+      }
+      const originalSaveStateAutomatic = saveStateAutomatic;
+      saveStateAutomatic = function() {
+        originalSaveStateAutomatic();
+        queueCloudSave();
+      };
+      function startFirebaseSync() {
+        ensureCloudPanel();
+        try {
+          if (!window.firebase || !firebase.apps.length) firebase.initializeApp(firebaseConfig);
+          cloudAuth = firebase.auth();
+          cloudDb = firebase.firestore();
+          cloudAuth.onAuthStateChanged(async user => {
+            cloudUser = user || null;
+            const login = document.getElementById('cloudSignInBtn');
+            const logout = document.getElementById('cloudSignOutBtn');
+            if (login) login.hidden = !!user;
+            if (logout) logout.hidden = !user;
+            if (!user) { setCloudStatus('クラウド同期：未接続（端末内保存中）'); return; }
+            await syncCloudOnLogin(user);
+          });
+        } catch (e) { console.error('Firebase初期化エラー:', e); setCloudStatus('Firebase初期化失敗'); }
+      }
+      window.addEventListener('DOMContentLoaded', startFirebaseSync);
+
+    })();
+  </script>
+</body>
+</html>
