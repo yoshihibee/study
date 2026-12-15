@@ -1720,13 +1720,13 @@
         return events;
       }
 
-      // 今日以降は実績記録専用の過去日編集ルールにより変更不可。
+      // 前日以前は変更不可。当日と未来の日付は予定を編集できる。
       function isEditableDateKey(dateKey) {
-        return String(dateKey || '') < formatDateKey(new Date());
+        return String(dateKey || '') >= formatDateKey(new Date());
       }
 
       function notifyDateLocked() {
-        showToast('今日以降の日程は変更できません。過去の日付を選択してください。');
+        showToast('前日以前の日程は変更できません。当日以降の日付を選択してください。');
       }
 
       // =========================================================================
@@ -3345,7 +3345,10 @@
             if (!user) { setCloudStatus('クラウド同期：未接続（端末内保存中）'); return; }
             await syncCloudOnLogin(user);
           });
-        } catch (e) { console.error('Firebase初期化エラー:', e); setCloudStatus('Firebase初期化失敗'); }
+        } catch (e) {
+          console.error('Firebase初期化エラー:', e);
+          setCloudStatus('Firebase初期化失敗：' + (e && e.message ? e.message : 'SDKまたは設定を確認'));
+        }
       }
       startFirebaseSync();
 
