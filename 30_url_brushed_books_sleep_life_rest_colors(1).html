@@ -1535,10 +1535,10 @@
         );
 
         let previousNightSlots = 0;
-        // 前日の18:00以降について、深夜0:00に連続してつながる睡眠だけを数える。
-        for (let i = SLOTS_PER_DAY - 1; i >= 36; i -= 1) {
-          if (!isSleepSlot(previousSlots[i])) break;
-          previousNightSlots += 1;
+        // 前日の18:00〜23:30に配置された睡眠枠は、当日の睡眠時間としてすべて集計する。
+        // 0:00に連続してつながっていない夕方以降の睡眠も当日に反映する。
+        for (let i = 36; i < SLOTS_PER_DAY; i += 1) {
+          if (isSleepSlot(previousSlots[i])) previousNightSlots += 1;
         }
 
         let currentMorningSlots = 0;
