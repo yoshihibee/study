@@ -3318,7 +3318,7 @@
           });
         } catch (e) { console.error('Firebase初期化エラー:', e); setCloudStatus('Firebase初期化失敗'); }
       }
-      window.addEventListener('DOMContentLoaded', startFirebaseSync);
+      startFirebaseSync();
 
     })();
   </script>
