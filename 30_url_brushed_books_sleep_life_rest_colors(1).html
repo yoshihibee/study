@@ -3246,10 +3246,39 @@
         panel.innerHTML = '<span id="cloudSyncStatus">クラウド同期：未接続</span><button id="cloudSignInBtn" type="button" style="background:#4f46e5;color:white;border:0;border-radius:9px;padding:8px 10px;font-weight:700">Googleで同期</button><button id="cloudSignOutBtn" type="button" hidden style="background:#e2e8f0;border:0;border-radius:9px;padding:8px 10px">ログアウト</button>';
         document.body.appendChild(panel);
         document.getElementById('cloudSignInBtn').addEventListener('click', async () => {
+          const button = document.getElementById('cloudSignInBtn');
           try {
+            if (!window.firebase || !firebase.apps.length || !cloudAuth) {
+              throw new Error('Firebase SDKを読み込めません。ページを再読み込みしてください。');
+            }
+            button.disabled = true;
+            button.textContent = '接続中…';
             const provider = new firebase.auth.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
             await cloudAuth.signInWithPopup(provider);
-          } catch (e) { console.error(e); setCloudStatus('ログイン失敗：Firebase設定を確認'); }
+          } catch (e) {
+            console.error('Googleログインエラー:', e);
+            const code = e && e.code ? e.code : '';
+            let message = 'ログイン失敗';
+            if (code === 'auth/unauthorized-domain') {
+              message = 'この公開ドメインがFirebaseの承認済みドメインに未登録です。Firebase Console > Authentication > Settings > Authorized domains に「yoshihibee.github.io」を追加してください。';
+            } else if (code === 'auth/operation-not-allowed') {
+              message = 'Firebase Console > Authentication > Sign-in method でGoogleプロバイダを有効にしてください。';
+            } else if (code === 'auth/popup-blocked') {
+              message = 'ポップアップがブロックされました。ブラウザでこのサイトのポップアップを許可してください。';
+            } else if (code === 'auth/popup-closed-by-user') {
+              message = 'ログイン画面が閉じられました。もう一度お試しください。';
+            } else if (code === 'auth/network-request-failed') {
+              message = '通信に失敗しました。ネットワークや広告ブロッカーを確認してください。';
+            } else if (code) {
+              message = 'ログイン失敗 (' + code + ')';
+            } else if (e && e.message) {
+              message = 'ログイン失敗：' + e.message;
+            }
+            setCloudStatus(message);
+          } finally {
+            if (button) { button.disabled = false; button.textContent = 'Googleで同期'; }
+          }
         });
         document.getElementById('cloudSignOutBtn').addEventListener('click', () => cloudAuth.signOut());
       }
