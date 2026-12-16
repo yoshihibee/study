@@ -87,6 +87,11 @@
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
   
+    /* Collapsible quick-palette groups */
+    #draggablePaletteList details > summary::-webkit-details-marker { display: none; }
+    #draggablePaletteList details > summary::after { content: '＋'; color: #94a3b8; font-size: 12px; }
+    #draggablePaletteList details[open] > summary::after { content: '−'; }
+    #draggablePaletteList details > summary { min-height: 38px; }
     /* --- Visual refresh: calmer surfaces, clearer hierarchy, and touch-friendly controls --- */
     :root {
       --ui-accent: #4f46e5;
@@ -2129,7 +2134,33 @@
         // 旧来の4つの学習クイックプリセットは一覧から非表示にする。
         // 保存済み予定やプリセット定義そのものは残し、データ互換性を維持する。
         const hiddenLegacyStudyPresets = new Set(['math_1a', 'vocab_en_ko', 'studysapuri', 'hum_sci_info']);
-        PRESETS.filter((p) => !bookIds.has(p.id) && !hiddenLegacyStudyPresets.has(p.id)).forEach((p) => appendPresetButton(p, list));
+        const collapsiblePresetIds = [
+          { id: 'free_break', title: '休憩・自由時間', icon: '☕', color: 'emerald' },
+          { id: 'event_kendo', title: '剣道・予定', icon: '🥋', color: 'orange' },
+        ];
+        const collapsibleIds = new Set(collapsiblePresetIds.map((x) => x.id));
+        PRESETS.filter((p) => !bookIds.has(p.id) && !hiddenLegacyStudyPresets.has(p.id) && !collapsibleIds.has(p.id))
+          .forEach((p) => appendPresetButton(p, list));
+
+        // 休憩・自由時間と剣道・予定は、それぞれ独立して折りたためる。
+        collapsiblePresetIds.forEach((group) => {
+          const details = document.createElement('details');
+          details.className = 'col-span-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white/70 dark:bg-slate-900/60 overflow-hidden';
+          const storageKey = 'studyPlannerPaletteCollapsed_' + group.id;
+          details.open = localStorage.getItem(storageKey) !== '1';
+          const summary = document.createElement('summary');
+          summary.className = 'cursor-pointer list-none flex items-center justify-between gap-2 px-3 py-2 text-[11px] font-bold text-slate-700 dark:text-slate-200 select-none hover:bg-slate-50 dark:hover:bg-slate-800';
+          summary.innerHTML = '<span class="flex items-center gap-2"><span>' + group.icon + '</span><span>' + group.title + '</span></span><span class="text-[10px] font-medium text-slate-400">' + (group.id === 'free_break' ? '休憩枠' : '固定予定') + '　⌄</span>';
+          const body = document.createElement('div');
+          body.className = 'grid grid-cols-2 gap-1.5 px-2 pb-2';
+          const preset = PRESET_MAP[group.id];
+          if (preset) appendPresetButton(preset, body);
+          details.append(summary, body);
+          details.addEventListener('toggle', () => {
+            localStorage.setItem(storageKey, details.open ? '0' : '1');
+          });
+          list.appendChild(details);
+        });
 
         const returnTargets = [document.getElementById('returnTaskDropZone'), document.getElementById('draggablePaletteList'), document.getElementById('appPaletteArea')].filter(Boolean);
         returnTargets.forEach((target) => {
