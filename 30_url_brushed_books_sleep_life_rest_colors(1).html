@@ -2165,6 +2165,11 @@
       function renderCalendar() {
         const visibleDates = getVisibleDates();
         const colCount = visibleDates.length;
+        const requestedCalendarRange = visibleDates.length ? formatDateKey(visibleDates[0]) + '|' + formatDateKey(visibleDates[visibleDates.length - 1]) : '';
+        if (googleCalendarToken && googleCalendarTokenExpiry > Date.now() && requestedCalendarRange && requestedCalendarRange !== googleCalendarRangeKey && !googleCalendarFetchPending) {
+          googleCalendarFetchPending = true;
+          setTimeout(() => fetchGoogleCalendarEvents().catch(e => console.warn('Google予定の週切替取得:', e)).finally(() => { googleCalendarFetchPending = false; }), 0);
+        }
         const headerRow = document.getElementById('calendarHeaderRow');
         const gridBody = document.getElementById('calendarGridBody');
         const weekRangeTitle = document.getElementById('weekRangeTitle');
@@ -3380,6 +3385,8 @@
       };
       let cloudAuth = null, cloudDb = null, cloudUser = null, cloudSaveTimer = null;
       let googleCalendarEvents = [];
+      let googleCalendarRangeKey = '';
+      let googleCalendarFetchPending = false;
       let googleCalendarToken = sessionStorage.getItem('studyPlannerGoogleCalendarToken') || '';
       let googleCalendarTokenExpiry = Number(sessionStorage.getItem('studyPlannerGoogleCalendarTokenExpiry') || 0);
       function setCloudStatus(message) {
@@ -3471,6 +3478,7 @@
         }
         const dates = getVisibleDates();
         if (!dates.length) return;
+        googleCalendarRangeKey = formatDateKey(dates[0]) + '|' + formatDateKey(dates[dates.length - 1]);
         const start = new Date(dates[0]); start.setHours(0,0,0,0);
         const end = new Date(dates[dates.length - 1]); end.setDate(end.getDate()+1); end.setHours(0,0,0,0);
         const params = new URLSearchParams({ timeMin:start.toISOString(), timeMax:end.toISOString(), singleEvents:'true', orderBy:'startTime', maxResults:'250' });
