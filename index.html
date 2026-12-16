@@ -86,6 +86,95 @@
       .mobile-action { min-height: 42px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  
+    /* --- Visual refresh: calmer surfaces, clearer hierarchy, and touch-friendly controls --- */
+    :root {
+      --ui-accent: #4f46e5;
+      --ui-accent-soft: rgba(99,102,241,.10);
+      --ui-border: rgba(148,163,184,.22);
+    }
+    body {
+      background-color: #f5f7fc;
+      background-image:
+        radial-gradient(ellipse at 8% -8%, rgba(99,102,241,.12), transparent 34%),
+        radial-gradient(ellipse at 96% 0%, rgba(14,165,233,.08), transparent 28%);
+      letter-spacing: .005em;
+    }
+    #app > header {
+      background: rgba(255,255,255,.88);
+      border-bottom-color: rgba(148,163,184,.22);
+      box-shadow: 0 5px 24px -22px rgba(15,23,42,.55);
+    }
+    .dark #app > header { background: rgba(15,23,42,.90); }
+    #app > header > div { padding-top: .8rem; padding-bottom: .8rem; }
+    #app > header h1 { letter-spacing: -.025em; }
+    #app > header .rounded-xl { transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease; }
+    #app > header button:hover { transform: translateY(-1px); }
+    #app > nav[aria-label="ページ切替"] {
+      position: relative;
+      padding-top: .9rem;
+      padding-bottom: .25rem;
+      gap: .45rem;
+      overflow-x: auto;
+      scrollbar-width: thin;
+    }
+    .page-switch-btn {
+      min-height: 42px;
+      flex: 0 0 auto;
+      border-radius: 13px !important;
+      padding-left: 1rem !important;
+      padding-right: 1rem !important;
+      transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+    }
+    .page-switch-btn:hover { transform: translateY(-1px); box-shadow: 0 5px 14px -10px rgba(79,70,229,.65); }
+    .page-switch-btn.bg-indigo-600 { box-shadow: 0 5px 14px -8px rgba(79,70,229,.85); }
+    .panel-modern {
+      border: 1px solid var(--ui-border);
+      border-radius: 18px;
+      background: rgba(255,255,255,.88);
+      box-shadow: 0 12px 34px -28px rgba(15,23,42,.48);
+      backdrop-filter: blur(10px);
+    }
+    .dark .panel-modern { background: rgba(15,23,42,.88); border-color: rgba(71,85,105,.42); }
+    button:not(.calendar-event-card):not(.slot-drop-hover) { transition: filter .15s ease, box-shadow .15s ease, transform .15s ease; }
+    button:active { transform: translateY(1px); }
+    input:not([type="checkbox"]):not([type="radio"]), select, textarea {
+      border-radius: 10px;
+      border-color: rgba(148,163,184,.42);
+      transition: border-color .15s ease, box-shadow .15s ease;
+    }
+    input:not([type="checkbox"]):not([type="radio"]):focus, select:focus, textarea:focus {
+      border-color: rgba(99,102,241,.72);
+      box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+    #calendarScrollArea {
+      border: 1px solid rgba(148,163,184,.25);
+      border-radius: 14px;
+      background: rgba(255,255,255,.72);
+      box-shadow: 0 8px 28px -24px rgba(15,23,42,.55);
+    }
+    .dark #calendarScrollArea { background: rgba(15,23,42,.65); border-color: rgba(71,85,105,.5); }
+    #calendarHeaderRow { box-shadow: 0 5px 12px -12px rgba(15,23,42,.65); }
+    .calendar-event-card {
+      border: 1px solid rgba(255,255,255,.65);
+      box-shadow: 0 2px 7px -5px rgba(15,23,42,.55);
+      transition: filter .12s ease, box-shadow .12s ease;
+    }
+    .calendar-event-card:hover { filter: saturate(1.08); box-shadow: 0 5px 12px -7px rgba(15,23,42,.6); }
+    #toastBox { border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(14px); }
+    @media (max-width: 640px) {
+      #app > nav[aria-label="ページ切替"] {
+        padding-left: .75rem; padding-right: .75rem;
+        scroll-snap-type: x proximity;
+      }
+      .page-switch-btn { min-height: 44px; padding-left: .85rem !important; padding-right: .85rem !important; }
+      .panel-modern { border-radius: 15px; }
+      #calendarScrollArea { border-radius: 11px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .page-switch-btn, button, .calendar-event-card { transition: none !important; }
+    }
+
   </style>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
