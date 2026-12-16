@@ -2190,7 +2190,7 @@
           ...(state.events || [])
             .filter((ev) => ev.allDay && visibleSet.has(ev.date))
             .map((ev) => ev.title)
-        )])];
+        ])];
         if (allDayBanner) {
           allDayBanner.textContent = allDayTitles.length > 0
             ? `終日メモ: ${allDayTitles.join(' / ')}`
