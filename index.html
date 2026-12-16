@@ -3457,16 +3457,21 @@
           const result = currentUser
             ? await currentUser.reauthenticateWithPopup(provider)
             : await cloudAuth.signInWithPopup(provider);
-          const credential = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
-          if (credential && credential.accessToken) {
-            saveGoogleCalendarToken(credential.accessToken, 3600);
+          // Compat SDKではUserCredential.credentialにもOAuthCredentialが格納される。
+          // static helperがnullを返す環境に備えて両方を確認する。
+          const credential = result.credential || firebase.auth.GoogleAuthProvider.credentialFromResult(result);
+          const accessToken = credential && credential.accessToken;
+          if (accessToken) {
+            saveGoogleCalendarToken(accessToken, 3600);
           } else {
-            console.error('Google OAuth credentialにaccessTokenがありません', {
-              operation: currentUser ? 'reauthenticateWithPopup' : 'signInWithPopup',
+            console.error('Google OAuth access token missing', {
+              operation: result.operationType || (currentUser ? 'reauthenticateWithPopup' : 'signInWithPopup'),
+              credentialPresent: !!credential,
               providerId: credential && credential.providerId || null,
-              signInMethod: credential && credential.signInMethod || null
+              signInMethod: credential && credential.signInMethod || null,
+              userEmail: result.user && result.user.email || null
             });
-            throw new Error('Googleの認証は完了しましたが、カレンダー閲覧用トークンを取得できませんでした。Googleの権限画面でカレンダー閲覧を許可しているか確認してください。');
+            throw new Error('Google認証は完了しましたが、OAuthアクセストークンが返されませんでした。FirebaseのGoogleプロバイダ設定とGoogle CloudのOAuth同意画面でCalendar読み取りスコープが許可されているか確認が必要です。');
           }
           if (!googleCalendarToken || googleCalendarTokenExpiry < Date.now() + 60000) throw new Error('Googleカレンダーの閲覧許可を取得できませんでした。もう一度「予定を自動同期」を押してください。');
           await fetchGoogleCalendarEvents();
