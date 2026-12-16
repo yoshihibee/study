@@ -3504,7 +3504,6 @@
         if (googleCalendarToken && googleCalendarTokenExpiry > Date.now()) fetchGoogleCalendarEvents().catch(e => console.warn('Google予定の定期更新:', e));
       }, 5 * 60 * 1000);
 
-      }
       function currentLocalPayload() {
         try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (_) { return null; }
       }
