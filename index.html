@@ -3452,9 +3452,22 @@
           const provider = new firebase.auth.GoogleAuthProvider();
           provider.addScope('https://www.googleapis.com/auth/calendar.readonly');
           provider.setCustomParameters({ prompt: 'consent select_account' });
-          const result = await cloudAuth.signInWithPopup(provider);
+          // 既にFirebaseへログイン済みの場合は再認証でGoogle OAuthの追加スコープを取得する
+          const currentUser = cloudAuth.currentUser;
+          const result = currentUser
+            ? await currentUser.reauthenticateWithPopup(provider)
+            : await cloudAuth.signInWithPopup(provider);
           const credential = firebase.auth.GoogleAuthProvider.credentialFromResult(result);
-          if (credential && credential.accessToken) saveGoogleCalendarToken(credential.accessToken, 3600);
+          if (credential && credential.accessToken) {
+            saveGoogleCalendarToken(credential.accessToken, 3600);
+          } else {
+            console.error('Google OAuth credentialにaccessTokenがありません', {
+              operation: currentUser ? 'reauthenticateWithPopup' : 'signInWithPopup',
+              providerId: credential && credential.providerId || null,
+              signInMethod: credential && credential.signInMethod || null
+            });
+            throw new Error('Googleの認証は完了しましたが、カレンダー閲覧用トークンを取得できませんでした。Googleの権限画面でカレンダー閲覧を許可しているか確認してください。');
+          }
           if (!googleCalendarToken || googleCalendarTokenExpiry < Date.now() + 60000) throw new Error('Googleカレンダーの閲覧許可を取得できませんでした。もう一度「予定を自動同期」を押してください。');
           await fetchGoogleCalendarEvents();
           setCloudStatus('Googleカレンダー予定を同期中（5分ごとに更新）');
