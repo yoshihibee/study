@@ -2385,7 +2385,7 @@
             const lockBadge = cur.locked ? `<span class="ml-1 text-[9px] font-bold opacity-80">[固定]</span>` : '';
 
             blockEl.innerHTML = `
-              ${cur.presetId === 'sleep' || cur.subject === '睡眠' ? `<button type="button" class="sleep-resize-handle absolute left-1/2 -translate-x-1/2 top-0 w-12 h-2 rounded-full bg-indigo-500/70 hover:bg-indigo-600 cursor-ns-resize z-20" data-sleep-resize="start" aria-label="睡眠開始時刻を変更" title="ドラッグして睡眠開始を変更"></button>` : ''}
+              ${(cur.presetId === 'sleep' || cur.subject === '睡眠' || cur.presetId === 'free_break' || cur.subject === '休憩・自由時間' || cur.presetId === 'event_kendo' || cur.subject === '剣道・予定') ? `<button type="button" class="sleep-resize-handle absolute left-1/2 -translate-x-1/2 top-0 w-12 h-2 rounded-full ${cur.presetId === 'event_kendo' || cur.subject === '剣道・予定' ? 'bg-orange-500/80 hover:bg-orange-600' : cur.presetId === 'free_break' || cur.subject === '休憩・自由時間' ? 'bg-emerald-500/80 hover:bg-emerald-600' : 'bg-indigo-500/70 hover:bg-indigo-600'} cursor-ns-resize z-20" data-sleep-resize="start" aria-label="開始時刻を変更" title="ドラッグして開始時刻を変更"></button>` : ''}
               <div class="flex items-center justify-between gap-1">
                 <span class="font-bold truncate">${cur.title || preset.label}</span>
                 <span class="shrink-0 flex items-center">${pomoBadge}${lockBadge}</span>
@@ -2393,19 +2393,29 @@
               ${spanCount >= 2 ? `<div class="text-[10px] opacity-80 truncate tabular-nums">${timeStr}${cur.subject ? ` ・ ${cur.subject}` : ''}</div>` : `<div class="text-[9px] opacity-75 truncate tabular-nums">${timeStr}</div>`}
             `;
 
-            if (cur.presetId === 'sleep' || cur.subject === '睡眠') {
+            const isResizableBlock = cur.presetId === 'sleep' || cur.subject === '睡眠' ||
+              cur.presetId === 'free_break' || cur.subject === '休憩・自由時間' ||
+              cur.presetId === 'event_kendo' || cur.subject === '剣道・予定';
+            if (isResizableBlock) {
+              const resizeColor = cur.presetId === 'event_kendo' || cur.subject === '剣道・予定' ? 'bg-orange-500/80 hover:bg-orange-600' :
+                cur.presetId === 'free_break' || cur.subject === '休憩・自由時間' ? 'bg-emerald-500/80 hover:bg-emerald-600' : 'bg-indigo-500/70 hover:bg-indigo-600';
               const bottomHandle = document.createElement('button');
               bottomHandle.type = 'button';
-              bottomHandle.className = 'sleep-resize-handle absolute left-1/2 -translate-x-1/2 bottom-0 w-12 h-2 rounded-full bg-indigo-500/70 hover:bg-indigo-600 cursor-ns-resize z-20';
+              bottomHandle.className = `sleep-resize-handle absolute left-1/2 -translate-x-1/2 bottom-0 w-12 h-2 rounded-full ${resizeColor} cursor-ns-resize z-20`;
               bottomHandle.dataset.sleepResize = 'end';
-              bottomHandle.setAttribute('aria-label', '睡眠終了時刻を変更');
-              bottomHandle.title = 'ドラッグして睡眠終了を変更';
+              bottomHandle.setAttribute('aria-label', '終了時刻を変更');
+              bottomHandle.title = 'ドラッグして終了時刻を変更';
               blockEl.appendChild(bottomHandle);
               blockEl.querySelectorAll('[data-sleep-resize]').forEach((handle) => {
                 handle.addEventListener('pointerdown', (ev) => {
                   ev.preventDefault(); ev.stopPropagation();
                   if (!isEditableDateKey(dateKey)) { notifyDateLocked(); return; }
-                  sleepResizeState = { dateKey, edge: handle.dataset.sleepResize, start: startIdx, end: runEnd, dayCol };
+                  sleepResizeState = {
+                    dateKey, edge: handle.dataset.sleepResize, start: startIdx, end: runEnd, dayCol,
+                    kind: cur.presetId === 'sleep' || cur.subject === '睡眠' ? 'sleep' :
+                      cur.presetId === 'event_kendo' || cur.subject === '剣道・予定' ? 'kendo' : 'break',
+                    template: { ...cur }
+                  };
                   handle.setPointerCapture?.(ev.pointerId);
                   document.body.style.cursor = 'ns-resize';
                 });
@@ -3243,20 +3253,30 @@
         });
       }
 
-      // 睡眠ブロックの上下端をドラッグして、30分単位で長さを変更する。
+      // 睡眠・休憩自由・剣道予定の上下端をドラッグして、30分単位で長さを変更する。
       if (!document.documentElement.dataset.sleepResizeBound) {
         document.documentElement.dataset.sleepResizeBound = '1';
         document.addEventListener('pointermove', (ev) => {
           if (!sleepResizeState) return;
-          if (!isEditableDateKey(sleepResizeState.dateKey)) { notifyDateLocked(); sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove(); sleepResizeState = null; document.body.style.cursor = ''; return; }
+          if (!isEditableDateKey(sleepResizeState.dateKey)) {
+            notifyDateLocked(); sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove();
+            sleepResizeState = null; document.body.style.cursor = ''; return;
+          }
           const r = sleepResizeState.dayCol.getBoundingClientRect();
           const rowHeight = r.height / SLOTS_PER_DAY;
           const rawBoundary = Math.round((ev.clientY - r.top) / rowHeight);
           const boundary = Math.max(0, Math.min(SLOTS_PER_DAY, rawBoundary));
-          const previewStart = sleepResizeState.edge === 'start' ? boundary : sleepResizeState.start;
-          const previewEnd = sleepResizeState.edge === 'end' ? boundary : sleepResizeState.end;
+          const minBoundary = sleepResizeState.edge === 'start' ? 0 : sleepResizeState.start + 1;
+          const maxBoundary = sleepResizeState.edge === 'end' ? SLOTS_PER_DAY : sleepResizeState.end - 1;
+          const safeBoundary = Math.max(minBoundary, Math.min(maxBoundary, boundary));
+          const previewStart = sleepResizeState.edge === 'start' ? safeBoundary : sleepResizeState.start;
+          const previewEnd = sleepResizeState.edge === 'end' ? safeBoundary : sleepResizeState.end;
           let preview = sleepResizeState.dayCol.querySelector('.sleep-resize-preview');
-          if (!preview) { preview = document.createElement('div'); preview.className = 'sleep-resize-preview'; preview.style.cssText = 'position:absolute;left:2px;right:2px;z-index:30;pointer-events:none;border:2px dashed #4f46e5;background:rgba(99,102,241,.20);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#312e81;font-size:11px;font-weight:800;'; sleepResizeState.dayCol.appendChild(preview); }
+          if (!preview) {
+            preview = document.createElement('div'); preview.className = 'sleep-resize-preview';
+            preview.style.cssText = 'position:absolute;left:2px;right:2px;z-index:30;pointer-events:none;border:2px dashed #4f46e5;background:rgba(99,102,241,.20);border-radius:9px;display:flex;align-items:center;justify-content:center;color:#312e81;font-size:11px;font-weight:800;';
+            sleepResizeState.dayCol.appendChild(preview);
+          }
           const top = Math.min(previewStart, previewEnd) * rowHeight + 1;
           const height = Math.max(10, Math.abs(previewEnd - previewStart) * rowHeight - 2);
           preview.style.top = `${top}px`; preview.style.height = `${height}px`;
@@ -3264,44 +3284,51 @@
           preview.textContent = `${fmt(Math.min(previewStart, previewEnd))}〜${fmt(Math.max(previewStart, previewEnd))}（${(Math.abs(previewEnd-previewStart)*0.5).toFixed(1)}時間）`;
           const slots = state.days[sleepResizeState.dateKey];
           if (!slots) return;
-          const { start, end, edge } = sleepResizeState;
-          const sleepSlot = () => makeSlot('sleep', { title: '睡眠', subject: '睡眠' });
+          const { start, end, edge, kind, template } = sleepResizeState;
+          const isSameBlock = (slot) => slot && (
+            kind === 'sleep' ? slot.presetId === 'sleep' || slot.subject === '睡眠' :
+            kind === 'kendo' ? slot.presetId === 'event_kendo' || slot.subject === '剣道・予定' :
+            slot.presetId === 'free_break' || slot.subject === '休憩・自由時間'
+          );
           const freeSlot = () => makeSlot('free_break', { title: '', subject: '', pomo: 0 });
+          const createTargetSlot = () => kind === 'sleep'
+            ? makeSlot('sleep', { title: '睡眠', subject: '睡眠' })
+            : { ...template };
+          const canClaim = (idx) => {
+            const slot = slots[idx];
+            return !slot || (!slot.locked && (!slot.title || isSameBlock(slot) ||
+              (kind === 'break' && (slot.presetId === 'free_break' || slot.subject === '休憩・自由時間'))));
+          };
           if (edge === 'start') {
-            if (boundary < start) {
-              for (let i = boundary; i < start; i++) {
-                if (slots[i]?.locked || (slots[i]?.title && slots[i]?.presetId !== 'sleep' && slots[i]?.subject !== '睡眠')) return;
-              }
-              for (let i = boundary; i < start; i++) slots[i] = sleepSlot();
-            } else if (boundary > start) {
-              for (let i = start; i < Math.min(boundary, end); i++) slots[i] = freeSlot();
+            if (safeBoundary < start) {
+              for (let j=safeBoundary;j<start;j++) if (!canClaim(j)) return;
+              for (let j=safeBoundary;j<start;j++) slots[j] = createTargetSlot();
+            } else if (safeBoundary > start) {
+              for (let j=start;j<Math.min(safeBoundary,end);j++) slots[j] = freeSlot();
             }
           } else {
-            if (boundary > end) {
-              for (let i = end; i < boundary; i++) {
-                if (slots[i]?.locked || (slots[i]?.title && slots[i]?.presetId !== 'sleep' && slots[i]?.subject !== '睡眠')) return;
-              }
-              for (let i = end; i < boundary; i++) slots[i] = sleepSlot();
-            } else if (boundary < end) {
-              for (let i = Math.max(start, boundary); i < end; i++) slots[i] = freeSlot();
+            if (safeBoundary > end) {
+              for (let j=end;j<safeBoundary;j++) if (!canClaim(j)) return;
+              for (let j=end;j<safeBoundary;j++) slots[j] = createTargetSlot();
+            } else if (safeBoundary < end) {
+              for (let j=Math.max(start,safeBoundary);j<end;j++) slots[j] = freeSlot();
             }
           }
-          sleepResizeState.edge === 'start' ? sleepResizeState.start = boundary : sleepResizeState.end = boundary;
+          if (edge === 'start') sleepResizeState.start = safeBoundary;
+          else sleepResizeState.end = safeBoundary;
         });
         document.addEventListener('pointerup', () => {
           if (!sleepResizeState) return;
+          const kind = sleepResizeState.kind;
           sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove();
-          sleepResizeState = null;
-          document.body.style.cursor = '';
-          saveStateAutomatic();
-          renderAll();
-          showToast('睡眠時間を変更して保存しました');
+          sleepResizeState = null; document.body.style.cursor = '';
+          saveStateAutomatic(); renderAll();
+          showToast(kind === 'sleep' ? '睡眠時間を変更して保存しました' : kind === 'kendo' ? '剣道・予定の時間を変更して保存しました' : '休憩・自由時間を変更して保存しました');
         });
         document.addEventListener('pointercancel', () => {
           if (!sleepResizeState) return;
           sleepResizeState.dayCol.querySelector('.sleep-resize-preview')?.remove();
-          sleepResizeState = null;
-          document.body.style.cursor = '';
+          sleepResizeState = null; document.body.style.cursor = '';
           saveStateAutomatic(); renderAll();
         });
       }
